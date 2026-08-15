@@ -18,7 +18,8 @@
     "trajectoryQuaternionOrder": "wxyz",
     "dayFrame": "each session expressed in its first corrected base_link pose",
     "episodeFrame": "selected annotation anchor/current-frame base_link",
-    "displayScale": "metric 1:1 on x, y, and z"
+    "displayScale": "metric 1:1 on x, y, and z",
+    "episodeCloud": "motion-compensated raw Livox, 0.05 m voxel, minimum 2 returns"
   },
   "primaryEpisode": "episode-4",
   "primaryFrames": [
@@ -58,24 +59,24 @@
     "pointsFile": "data/day-points.bin",
     "pathsFile": "data/day-paths.bin",
     "rawPointCount": 198197,
-    "sampledPointCount": 72000,
+    "sampledPointCount": 198197,
     "episodes": 158,
     "pathDistanceM": 2136.637,
     "durationS": 2335.898,
     "bounds": {
       "center": [
-        15.440899848937988,
-        -89.82510375976562,
+        15.440400123596191,
+        -90.65650177001953,
         9.000800132751465
       ],
-      "radius": 710.451
+      "radius": 711.0516
     },
     "sessions": [
       {
         "id": "session-1",
         "label": "18:49:19",
         "pointOffset": 0,
-        "pointCount": 18000,
+        "pointCount": 40729,
         "pathOffset": 0,
         "pathCount": 907,
         "rawPointCount": 40729,
@@ -84,18 +85,18 @@
         "durationS": 453.501,
         "bounds": {
           "center": [
-            -312.1484069824219,
-            320.56451416015625,
+            -310.198486328125,
+            320.55340576171875,
             4.875100135803223
           ],
-          "radius": 189.2415
+          "radius": 190.9375
         }
       },
       {
         "id": "session-2",
         "label": "18:57:54",
-        "pointOffset": 18000,
-        "pointCount": 18000,
+        "pointOffset": 40729,
+        "pointCount": 35292,
         "pathOffset": 907,
         "pathCount": 775,
         "rawPointCount": 35292,
@@ -106,16 +107,16 @@
           "center": [
             315.6372985839844,
             323.2261962890625,
-            0.6101999878883362
+            0.5820000171661377
           ],
-          "radius": 165.0093
+          "radius": 165.0102
         }
       },
       {
         "id": "session-3",
         "label": "19:08:18",
-        "pointOffset": 36000,
-        "pointCount": 18000,
+        "pointOffset": 76021,
+        "pointCount": 54458,
         "pathOffset": 1682,
         "pathCount": 1417,
         "rawPointCount": 54458,
@@ -125,17 +126,17 @@
         "bounds": {
           "center": [
             -316.60540771484375,
-            -325.1365966796875,
+            -325.9679870605469,
             9.000800132751465
           ],
-          "radius": 319.0023
+          "radius": 319.7259
         }
       },
       {
         "id": "session-4",
         "label": "19:20:32",
-        "pointOffset": 54000,
-        "pointCount": 18000,
+        "pointOffset": 130479,
+        "pointCount": 67718,
         "pathOffset": 3099,
         "pathCount": 1573,
         "rawPointCount": 67718,
@@ -144,11 +145,11 @@
         "durationS": 786.601,
         "bounds": {
           "center": [
-            324.3258056640625,
-            -327.7070007324219,
-            1.1101000308990479
+            324.2452087402344,
+            -323.794189453125,
+            1.4871000051498413
           ],
-          "radius": 224.1503
+          "radius": 226.5164
         }
       }
     ]
@@ -161,7 +162,8 @@
       "sessionLabel": "18:49:19",
       "episode": 10,
       "pointOffset": 0,
-      "pointCount": 1759,
+      "pointCount": 60000,
+      "densePointCount": 141393,
       "pathOffset": 0,
       "pathCount": 68,
       "distanceM": 11.949,
@@ -194,19 +196,20 @@
       "image": "assets/episodes/184919-e10.jpg",
       "bounds": {
         "center": [
-          5.736999988555908,
-          -0.45590001344680786,
-          0.5112000107765198
+          15.249300003051758,
+          6.394700050354004,
+          1.1272000074386597
         ],
-        "radius": 24.8105
+        "radius": 27.3268
       }
     },
     {
       "id": "episode-2",
       "sessionLabel": "18:57:54",
       "episode": 16,
-      "pointOffset": 1759,
-      "pointCount": 4804,
+      "pointOffset": 60000,
+      "pointCount": 60000,
+      "densePointCount": 197860,
       "pathOffset": 68,
       "pathCount": 68,
       "distanceM": 15.982,
@@ -239,19 +242,20 @@
       "image": "assets/episodes/185754-e16.jpg",
       "bounds": {
         "center": [
-          7.645699977874756,
-          1.6385999917984009,
-          0.8532000184059143
+          15.992500305175781,
+          0.021400000900030136,
+          1.84089994430542
         ],
-        "radius": 30.3666
+        "radius": 31.4525
       }
     },
     {
       "id": "episode-3",
       "sessionLabel": "19:08:18",
       "episode": 44,
-      "pointOffset": 6563,
-      "pointCount": 3646,
+      "pointOffset": 120000,
+      "pointCount": 60000,
+      "densePointCount": 190127,
       "pathOffset": 136,
       "pathCount": 69,
       "distanceM": 16.356,
@@ -284,19 +288,20 @@
       "image": "assets/episodes/190818-e44.jpg",
       "bounds": {
         "center": [
-          8.51039981842041,
-          0.7551000118255615,
-          0.8170999884605408
+          15.975199699401855,
+          1.2848000526428223,
+          1.4621000289916992
         ],
-        "radius": 30.8443
+        "radius": 31.3549
       }
     },
     {
       "id": "episode-4",
       "sessionLabel": "19:20:32",
       "episode": 36,
-      "pointOffset": 10209,
-      "pointCount": 2254,
+      "pointOffset": 180000,
+      "pointCount": 60000,
+      "densePointCount": 165365,
       "pathOffset": 205,
       "pathCount": 69,
       "distanceM": 14.261,
@@ -329,11 +334,11 @@
       "image": "assets/episodes/192032-e36.jpg",
       "bounds": {
         "center": [
-          7.059100151062012,
-          -0.13760000467300415,
-          0.8772000074386597
+          15.977899551391602,
+          1.7592999935150146,
+          1.8229000568389893
         ],
-        "radius": 29.564
+        "radius": 31.4834
       }
     }
   ]

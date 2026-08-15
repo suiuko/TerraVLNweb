@@ -21,9 +21,10 @@ SESSIONS = (
     ("dataset_2026_04_23_192032_004", "19:20:32", 36),
 )
 ATLAS_OFFSETS = ((-320.0, 320.0), (320.0, 320.0), (-320.0, -320.0), (320.0, -320.0))
-MAX_DAY_POINTS_PER_SESSION = 18_000
-MAX_EPISODE_POINTS = 8_000
-EPISODE_CROP_RADIUS_M = 18.0
+MAX_DAY_POINTS_PER_SESSION = 75_000
+MAX_EPISODE_POINTS = 60_000
+DENSE_EPISODE_VOXEL_SIZE_M = 0.05
+DENSE_EPISODE_MIN_VOXEL_COUNT = 2
 HERO_SESSION = "dataset_2026_04_23_184919_002"
 HERO_EPISODE = 9
 EXPECTED_SOURCE_TO_CHILD_XYZ = np.array(
@@ -42,6 +43,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path(__file__).resolve().parents[1] / "public",
     )
+    parser.add_argument("--dense-cache-root", type=Path)
     return parser.parse_args()
 
 
@@ -138,24 +140,71 @@ def world_to_base(
     return ((values - origin_world) @ rotation_world_base).astype(np.float32)
 
 
-def localize_episode(
-    points: np.ndarray,
-    path: np.ndarray,
-    orientation_world_base_wxyz: np.ndarray,
-) -> tuple[np.ndarray, np.ndarray]:
-    origin = path[0].copy()
-
-    path_xy = path[:, :2]
-    cloud_xy = points[:, :2]
-    min_distance_sq = np.full(len(points), np.inf, dtype=np.float32)
-    for path_point in path_xy[::4]:
-        distance_sq = np.sum((cloud_xy - path_point) ** 2, axis=1)
-        min_distance_sq = np.minimum(min_distance_sq, distance_sq)
-    cropped = points[min_distance_sq <= EPISODE_CROP_RADIUS_M**2]
-    return (
-        world_to_base(cropped, origin, orientation_world_base_wxyz),
-        world_to_base(path, origin, orientation_world_base_wxyz),
-    )
+def load_dense_episode_cache(
+    cache_root: Path,
+    session_id: str,
+    episode_id: int,
+    anchor_raw_index: int,
+) -> np.ndarray:
+    path = cache_root / f"{session_id}_episode_{episode_id:03d}.npz"
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Dense episode cache is missing: {path}\n"
+            "Run: python3 scripts/build_dense_lidar_preview.py"
+        )
+    with np.load(path) as archive:
+        required = (
+            "points",
+            "session_id",
+            "episode_id",
+            "anchor_raw_index",
+            "coordinate_frame",
+            "voxel_size_m",
+            "min_voxel_count",
+            "source_to_child_xyz",
+            "source_to_child_rpy_deg",
+            "motion_compensation",
+        )
+        missing = [key for key in required if key not in archive.files]
+        if missing:
+            raise ValueError(f"{path}: missing metadata {missing}")
+        checks = (
+            (str(archive["session_id"].item()) == session_id, "session_id"),
+            (int(archive["episode_id"].item()) == episode_id, "episode_id"),
+            (int(archive["anchor_raw_index"].item()) == anchor_raw_index, "anchor_raw_index"),
+            (
+                str(archive["coordinate_frame"].item())
+                == "selected annotation anchor/current-frame base_link",
+                "coordinate_frame",
+            ),
+            (
+                np.isclose(float(archive["voxel_size_m"].item()), DENSE_EPISODE_VOXEL_SIZE_M),
+                "voxel_size_m",
+            ),
+            (
+                int(archive["min_voxel_count"].item()) == DENSE_EPISODE_MIN_VOXEL_COUNT,
+                "min_voxel_count",
+            ),
+            (
+                np.allclose(
+                    archive["source_to_child_xyz"], EXPECTED_SOURCE_TO_CHILD_XYZ, atol=1e-8
+                ),
+                "source_to_child_xyz",
+            ),
+            (
+                np.allclose(
+                    archive["source_to_child_rpy_deg"], EXPECTED_SOURCE_TO_CHILD_RPY_DEG, atol=1e-8
+                ),
+                "source_to_child_rpy_deg",
+            ),
+        )
+        failed = [name for passed, name in checks if not passed]
+        if failed:
+            raise ValueError(f"{path}: incompatible dense cache metadata: {failed}")
+        points = archive["points"].astype(np.float32)
+    if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
+        raise ValueError(f"{path}: expected finite [N,3] points, got {points.shape}")
+    return points
 
 
 def write_float32(path: Path, arrays: list[np.ndarray]) -> None:
@@ -166,6 +215,7 @@ def write_float32(path: Path, arrays: list[np.ndarray]) -> None:
 def main() -> int:
     args = parse_args()
     dataset_root = args.source_root / "VLNDATA/output_4frames"
+    dense_cache_root = args.dense_cache_root or args.source_root / "VLNDATA/web_preview_cache"
     output = args.output_root
     data_dir = output / "data"
     episode_asset_dir = output / "assets/episodes"
@@ -248,9 +298,16 @@ def main() -> int:
         episode_start = resolve_anchor_raw_index(aligned_traj_indices, episode, annotation)
         episode_end = int(episode["end_idx"])
         episode_path = raw_path[episode_start : episode_end + 1]
-        local_cloud, local_path = localize_episode(
-            raw_cloud,
+        local_cloud = load_dense_episode_cache(
+            dense_cache_root,
+            session_id,
+            selected_episode,
+            episode_start,
+        )
+        dense_point_count = len(local_cloud)
+        local_path = world_to_base(
             episode_path,
+            episode_path[0],
             raw_quaternions[episode_start],
         )
         local_cloud = deterministic_sample(local_cloud, MAX_EPISODE_POINTS)
@@ -278,6 +335,7 @@ def main() -> int:
                 "episode": selected_episode,
                 "pointOffset": episode_point_offset,
                 "pointCount": len(local_cloud),
+                "densePointCount": dense_point_count,
                 "pathOffset": episode_path_offset,
                 "pathCount": len(local_path),
                 "distanceM": round(remaining_distance, 3),
@@ -331,6 +389,7 @@ def main() -> int:
             "dayFrame": "each session expressed in its first corrected base_link pose",
             "episodeFrame": "selected annotation anchor/current-frame base_link",
             "displayScale": "metric 1:1 on x, y, and z",
+            "episodeCloud": "motion-compensated raw Livox, 0.05 m voxel, minimum 2 returns",
         },
         "primaryEpisode": episode_records[primary_index]["id"],
         "primaryFrames": primary_frames,

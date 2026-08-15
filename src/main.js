@@ -112,10 +112,13 @@ function makePointGeometry(raw, ranges, palette, elevationColors = null) {
   const colors = new Float32Array(count * 3);
   const elevationLow = elevationColors ? new THREE.Color(elevationColors[0]) : null;
   const elevationHigh = elevationColors ? new THREE.Color(elevationColors[1]) : null;
-  const zValues = [];
-  for (let i = 0; i < count; i += 1) zValues.push(raw[i * 4 + 2]);
-  const zMin = Math.min(...zValues);
-  const zMax = Math.max(...zValues);
+  const paletteColors = palette.map((color) => new THREE.Color(color));
+  let zMin = Number.POSITIVE_INFINITY;
+  let zMax = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < count; i += 1) {
+    zMin = Math.min(zMin, raw[i * 4 + 2]);
+    zMax = Math.max(zMax, raw[i * 4 + 2]);
+  }
 
   for (let i = 0; i < count; i += 1) {
     const source = i * 4;
@@ -125,14 +128,13 @@ function makePointGeometry(raw, ranges, palette, elevationColors = null) {
     positions[target + 1] = y;
     positions[target + 2] = z;
     const group = Math.max(0, Math.min(palette.length - 1, Math.round(raw[source + 3])));
-    const high = new THREE.Color(palette[group]);
+    const high = elevationHigh || paletteColors[group];
     const elevation = THREE.MathUtils.clamp((raw[source + 2] - zMin) / Math.max(0.01, zMax - zMin), 0, 1);
-    const color = elevationLow
-      ? elevationLow.clone().lerp(elevationHigh, elevation)
-      : HEIGHT_LOW.clone().lerp(high, 0.38 + elevation * 0.62);
-    colors[target] = color.r;
-    colors[target + 1] = color.g;
-    colors[target + 2] = color.b;
+    const base = elevationLow || HEIGHT_LOW;
+    const mix = elevationLow ? elevation : 0.38 + elevation * 0.62;
+    colors[target] = base.r + (high.r - base.r) * mix;
+    colors[target + 1] = base.g + (high.g - base.g) * mix;
+    colors[target + 2] = base.b + (high.b - base.b) * mix;
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -339,7 +341,7 @@ async function setupDayMap(metadata) {
       gridSize: 1260,
       gridDivisions: 28,
       gridY: -11,
-      pointSize: 1.35,
+      pointSize: 0.75,
       fitPadding: 0.9,
     },
   );
@@ -400,7 +402,7 @@ async function setupEpisodes(metadata) {
       initialGroup: metadata.primaryEpisode,
       palette: SESSION_COLORS,
       elevationColors: ["#35bfd1", "#f2b94b"],
-      pointSize: 0.3,
+      pointSize: 0.16,
       gridSize: 60,
       gridDivisions: 12,
       gridY: -0.65,

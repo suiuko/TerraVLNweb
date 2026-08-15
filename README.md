@@ -19,8 +19,17 @@ workspace:
 
 ```bash
 export VLN_SOURCE_ROOT=/media/zgj/data16T/VLN
+python3 scripts/build_dense_lidar_preview.py
 python3 scripts/build_demo_assets.py
 ```
+
+The dense rebuild requires the Python `rosbags` package. It reads only the
+selected 15-second windows from the four filtered Livox bags, applies the
+calibrated inverse `body_to_lidar` transform, and motion-compensates each point
+with its Livox `offset_time` and interpolated Point-LIO pose. Private 5 cm voxel
+caches are written to `VLNDATA/web_preview_cache`; they are not committed. The
+public build keeps at most 60,000 real points per comparison episode and does
+not synthesize or interpolate geometry.
 
 The source day is 2026-04-23. All four bags from that date have processed
 Point-LIO map caches. Session maps retain their metric scale but are arranged as

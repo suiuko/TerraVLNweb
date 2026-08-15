@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "build:dense": "python3 scripts/build_dense_lidar_preview.py",
     "build:assets": "python3 scripts/build_demo_assets.py"
   },
   "dependencies": {
