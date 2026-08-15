@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="VLNdata is a continuous real-world vision-language navigation dataset collected on a wheeled robot."
+    />
+    <meta name="theme-color" content="#101617" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>VLNdata | Continuous Real-World Navigation</title>
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="brand" href="#top" aria-label="VLNdata home">
+          <span class="brand-mark">V</span>
+          <span>VLNdata</span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="nav-panel" id="nav-panel">
+          <div class="nav-links">
+            <a href="#overview">Overview</a>
+            <a href="#day-map">Day map</a>
+            <a href="#episodes">Episodes</a>
+            <a href="#sample">Sample</a>
+          </div>
+          <div class="release-links" aria-label="Release status">
+            <span><i data-lucide="code-2"></i> Code <b>Coming soon</b></span>
+            <span><i data-lucide="database"></i> Data <b>Coming soon</b></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <img id="hero-image" class="hero-image" alt="Outdoor campus navigation view from the robot" />
+        <canvas id="hero-waypoints" class="hero-waypoints" aria-hidden="true"></canvas>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow">Continuous real-world robot navigation</p>
+          <h1 id="hero-title">VLNdata</h1>
+          <p class="hero-subtitle">
+            Language-grounded trajectories across long, continuous outdoor campus routes.
+          </p>
+          <div class="hero-actions" aria-label="Release status">
+            <button type="button" disabled><i data-lucide="code-2"></i> Code coming soon</button>
+            <button type="button" disabled><i data-lucide="database"></i> Dataset coming soon</button>
+          </div>
+          <div class="hero-task">
+            <span id="hero-label"></span>
+            <p id="hero-instruction"></p>
+          </div>
+        </div>
+        <a class="hero-next" href="#overview" aria-label="Continue to dataset overview">
+          <i data-lucide="arrow-down"></i>
+        </a>
+      </section>
+
+      <section class="metrics" aria-label="Dataset statistics">
+        <div><strong>24.44</strong><span>hours</span></div>
+        <div><strong>97.5</strong><span>kilometres</span></div>
+        <div><strong>104</strong><span>ROS bags</span></div>
+        <div><strong>4.4</strong><span>TB raw</span></div>
+        <div><strong>5,608</strong><span>bank episodes</span></div>
+        <div><strong>90,400</strong><span>trajectory samples</span></div>
+      </section>
+
+      <section class="overview section-pad" id="overview">
+        <div class="section-heading">
+          <p class="eyebrow dark">Dataset overview</p>
+          <h2>Navigation as a synchronized, executable record.</h2>
+        </div>
+        <div class="overview-copy">
+          <p>
+            Each recording aligns forward RGB-D observations, LiDAR geometry, robot motion,
+            language tasks, pixel-space waypoint supervision, and future trajectories in the
+            robot's local frame.
+          </p>
+          <p>
+            Long sessions preserve the transitions, turns, obstacles, pauses, and route context
+            that short curated clips usually remove.
+          </p>
+        </div>
+        <div class="modalities" aria-label="Recorded modalities">
+          <span><i data-lucide="camera"></i> RGB-D</span>
+          <span><i data-lucide="scan-line"></i> LiDAR</span>
+          <span><i data-lucide="navigation"></i> Odometry</span>
+          <span><i data-lucide="message-square-text"></i> Language</span>
+          <span><i data-lucide="route"></i> Trajectories</span>
+        </div>
+      </section>
+
+      <section class="day-map" id="day-map" aria-labelledby="day-map-title">
+        <div class="map-heading">
+          <p class="eyebrow light">23 April 2026 · four mapped sessions</p>
+          <h2 id="day-map-title">Full-day point cloud atlas</h2>
+          <p>Independent Point-LIO sessions, arranged at one shared metric scale.</p>
+        </div>
+        <canvas id="day-map-canvas" aria-label="Interactive full-day point cloud map"></canvas>
+        <div class="map-toolbar">
+          <div class="segmented" id="day-map-tabs" aria-label="Map session"></div>
+          <div class="icon-tools">
+            <button id="map-motion" type="button" title="Pause rotation" aria-label="Pause rotation">
+              <i data-lucide="pause"></i>
+            </button>
+            <button id="map-reset" type="button" title="Reset camera" aria-label="Reset camera">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+        </div>
+        <div class="map-legend" id="map-legend"></div>
+        <div class="map-readout" id="map-readout"></div>
+      </section>
+
+      <section class="episodes section-pad" id="episodes">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow dark">Episode comparison</p>
+            <h2>One day, four local decisions.</h2>
+          </div>
+          <div class="episode-tabs" id="episode-tabs" aria-label="Episode selection"></div>
+        </div>
+
+        <div class="episode-stage">
+          <div class="episode-map-wrap">
+            <canvas id="episode-map-canvas" aria-label="Selected episode point cloud map"></canvas>
+            <div class="episode-axis">
+              <span class="axis-forward">x · forward</span>
+              <span class="axis-left">y · left</span>
+            </div>
+          </div>
+          <div class="episode-visual">
+            <div class="episode-image-wrap">
+              <img id="episode-image" alt="Current robot RGB frame for the selected episode" />
+              <canvas id="episode-waypoints" aria-hidden="true"></canvas>
+              <span class="frame-label">Current RGB · 640 × 480</span>
+            </div>
+            <p class="episode-task-label" id="episode-label"></p>
+            <blockquote id="episode-instruction"></blockquote>
+            <dl class="episode-facts">
+              <div><dt>Distance</dt><dd id="episode-distance"></dd></div>
+              <div><dt>Duration</dt><dd id="episode-duration"></dd></div>
+              <div><dt>Map points</dt><dd id="episode-points"></dd></div>
+              <div><dt>Waypoints</dt><dd>5 px</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample section-pad" id="sample">
+        <div class="section-heading sample-heading">
+          <div>
+            <p class="eyebrow dark">Minimum public preview</p>
+            <h2>A single training unit.</h2>
+          </div>
+          <p>
+            Four chronological RGB observations, one language task, five pixel waypoints,
+            and the matching local trajectory context. No model weights are included.
+          </p>
+        </div>
+        <div class="frame-strip" id="frame-strip"></div>
+        <div class="sample-schema" aria-label="Sample schema">
+          <span>rgb_history <b>[4, H, W, 3]</b></span>
+          <span>waypoints_uv <b>[5, 2]</b></span>
+          <span>traj_xy <b>[24, 2]</b></span>
+          <span>base_link <b>x forward · y left</b></span>
+        </div>
+      </section>
+
+      <section class="release-band">
+        <p class="eyebrow light">Release status</p>
+        <h2>Paper, code, and dataset are coming soon.</h2>
+        <p>The public release will include documentation, processing tools, split manifests, and download instructions.</p>
+        <div class="release-band-actions">
+          <span><i data-lucide="file-text"></i> Paper · Coming soon</span>
+          <span><i data-lucide="code-2"></i> Code · Coming soon</span>
+          <span><i data-lucide="database"></i> Data · Coming soon</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="#top"><span class="brand-mark">V</span><span>VLNdata</span></a>
+      <p>Continuous outdoor vision-language navigation.</p>
+      <span>Preview release · 2026</span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

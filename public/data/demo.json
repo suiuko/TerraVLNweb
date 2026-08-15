@@ -1,0 +1,312 @@
+{
+  "generatedFrom": "2026_04_23",
+  "primaryEpisode": "episode-4",
+  "primaryFrames": [
+    "assets/sample/frame-0.jpg",
+    "assets/sample/frame-1.jpg",
+    "assets/sample/frame-2.jpg",
+    "assets/sample/frame-3.jpg"
+  ],
+  "hero": {
+    "episode": 9,
+    "instruction": "Proceed straight along the paved path, staying to the left of the grassy slope and passing the green pole, then continue forward past the modern glass-fronted buildings on your right.",
+    "waypoints": [
+      [
+        392,
+        358
+      ],
+      [
+        478,
+        314
+      ],
+      [
+        533,
+        290
+      ],
+      [
+        561,
+        278
+      ],
+      [
+        580,
+        268
+      ]
+    ],
+    "image": "assets/hero.jpg"
+  },
+  "day": {
+    "pointsFile": "data/day-points.bin",
+    "pathsFile": "data/day-paths.bin",
+    "rawPointCount": 198197,
+    "sampledPointCount": 72000,
+    "episodes": 158,
+    "pathDistanceM": 2136.637,
+    "durationS": 2335.898,
+    "bounds": {
+      "center": [
+        5.885700225830078,
+        -62.900001525878906,
+        -7.280700206756592
+      ],
+      "radius": 715.6362
+    },
+    "sessions": [
+      {
+        "id": "session-1",
+        "label": "18:49:19",
+        "pointOffset": 0,
+        "pointCount": 18000,
+        "pathOffset": 0,
+        "pathCount": 907,
+        "rawPointCount": 40729,
+        "episodes": 31,
+        "pathDistanceM": 358.694,
+        "durationS": 453.501,
+        "bounds": {
+          "center": [
+            -320.1499938964844,
+            326.04998779296875,
+            -3.3190999031066895
+          ],
+          "radius": 189.8323
+        }
+      },
+      {
+        "id": "session-2",
+        "label": "18:57:54",
+        "pointOffset": 18000,
+        "pointCount": 18000,
+        "pathOffset": 907,
+        "pathCount": 775,
+        "rawPointCount": 35292,
+        "episodes": 26,
+        "pathDistanceM": 359.758,
+        "durationS": 387.599,
+        "bounds": {
+          "center": [
+            310.70001220703125,
+            327.8999938964844,
+            -1.4264999628067017
+          ],
+          "radius": 162.6935
+        }
+      },
+      {
+        "id": "session-3",
+        "label": "19:08:18",
+        "pointOffset": 36000,
+        "pointCount": 18000,
+        "pathOffset": 1682,
+        "pathCount": 1417,
+        "rawPointCount": 54458,
+        "episodes": 48,
+        "pathDistanceM": 682.438,
+        "durationS": 708.198,
+        "bounds": {
+          "center": [
+            -321.4784851074219,
+            -315.3999938964844,
+            -7.6529998779296875
+          ],
+          "radius": 323.1085
+        }
+      },
+      {
+        "id": "session-4",
+        "label": "19:20:32",
+        "pointOffset": 54000,
+        "pointCount": 18000,
+        "pathOffset": 3099,
+        "pathCount": 1573,
+        "rawPointCount": 67718,
+        "episodes": 53,
+        "pathDistanceM": 735.747,
+        "durationS": 786.601,
+        "bounds": {
+          "center": [
+            322.25,
+            -311.2585144042969,
+            -2.208400011062622
+          ],
+          "radius": 193.8045
+        }
+      }
+    ]
+  },
+  "episodePointsFile": "data/episode-points.bin",
+  "episodePathsFile": "data/episode-paths.bin",
+  "episodes": [
+    {
+      "id": "episode-1",
+      "sessionLabel": "18:49:19",
+      "episode": 10,
+      "pointOffset": 0,
+      "pointCount": 1996,
+      "pathOffset": 0,
+      "pathCount": 76,
+      "distanceM": 13.272,
+      "durationS": 15.003,
+      "instruction": "Walk straight on the sidewalk beside the grassy hill, passing the lamp posts, until you reach the road ahead.",
+      "waypoints": [
+        [
+          300,
+          362
+        ],
+        [
+          302,
+          323
+        ],
+        [
+          306,
+          307
+        ],
+        [
+          310,
+          294
+        ],
+        [
+          308,
+          287
+        ]
+      ],
+      "image": "assets/episodes/184919-e10.jpg",
+      "bounds": {
+        "center": [
+          6.977200031280518,
+          0.5777999758720398,
+          -0.1453000009059906
+        ],
+        "radius": 26.5819
+      }
+    },
+    {
+      "id": "episode-2",
+      "sessionLabel": "18:57:54",
+      "episode": 16,
+      "pointOffset": 1996,
+      "pointCount": 4905,
+      "pathOffset": 76,
+      "pathCount": 76,
+      "distanceM": 17.963,
+      "durationS": 15.0,
+      "instruction": "Drive straight past the stop sign and Lewes Court building, then follow the road past the construction fence on the right, curving slightly left as you go.",
+      "waypoints": [
+        [
+          305,
+          319
+        ],
+        [
+          293,
+          291
+        ],
+        [
+          283,
+          279
+        ],
+        [
+          285,
+          273
+        ],
+        [
+          278,
+          270
+        ]
+      ],
+      "image": "assets/episodes/185754-e16.jpg",
+      "bounds": {
+        "center": [
+          8.806500434875488,
+          -1.1335999965667725,
+          -1.0825999975204468
+        ],
+        "radius": 31.2576
+      }
+    },
+    {
+      "id": "episode-3",
+      "sessionLabel": "19:08:18",
+      "episode": 44,
+      "pointOffset": 6901,
+      "pointCount": 3532,
+      "pathOffset": 152,
+      "pathCount": 76,
+      "distanceM": 18.105,
+      "durationS": 15.095,
+      "instruction": "Walk straight on the paved path, passing the brick building with the 'This is US' banner on the left, then continue straight under the covered walkway ahead.",
+      "waypoints": [
+        [
+          258,
+          336
+        ],
+        [
+          259,
+          300
+        ],
+        [
+          258,
+          284
+        ],
+        [
+          261,
+          274
+        ],
+        [
+          264,
+          268
+        ]
+      ],
+      "image": "assets/episodes/190818-e44.jpg",
+      "bounds": {
+        "center": [
+          9.688599586486816,
+          0.20479999482631683,
+          -1.2264000177383423
+        ],
+        "radius": 31.2651
+      }
+    },
+    {
+      "id": "episode-4",
+      "sessionLabel": "19:20:32",
+      "episode": 36,
+      "pointOffset": 10433,
+      "pointCount": 2231,
+      "pathOffset": 228,
+      "pathCount": 76,
+      "distanceM": 15.557,
+      "durationS": 15.1,
+      "instruction": "Proceed straight on the paved path, staying to the left of the grass and right of the road, toward the 'Pevensy II' building entrance.",
+      "waypoints": [
+        [
+          256,
+          332
+        ],
+        [
+          236,
+          290
+        ],
+        [
+          231,
+          279
+        ],
+        [
+          232,
+          271
+        ],
+        [
+          233,
+          266
+        ]
+      ],
+      "image": "assets/episodes/192032-e36.jpg",
+      "bounds": {
+        "center": [
+          7.809700012207031,
+          0.8787000179290771,
+          -0.4553999900817871
+        ],
+        "radius": 29.7482
+      }
+    }
+  ]
+}
