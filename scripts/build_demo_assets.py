@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import re
 import shutil
@@ -27,6 +26,11 @@ MAX_EPISODE_POINTS = 8_000
 EPISODE_CROP_RADIUS_M = 18.0
 HERO_SESSION = "dataset_2026_04_23_184919_002"
 HERO_EPISODE = 9
+EXPECTED_SOURCE_TO_CHILD_XYZ = np.array(
+    [-0.009018516333866543, -0.04556812003983307, -0.03450206556781347],
+    dtype=np.float64,
+)
+EXPECTED_SOURCE_TO_CHILD_RPY_DEG = np.array([180.0, 0.0, 0.0], dtype=np.float64)
 
 
 def parse_args() -> argparse.Namespace:
@@ -68,20 +72,58 @@ def load_annotation(session_dir: Path, episode_id: int) -> dict:
     raise ValueError(f"episode {episode_id} not found in {annotation_path}")
 
 
-def localize_episode(points: np.ndarray, path: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    origin = path[0].copy()
-    tangent_index = min(20, len(path) - 1)
-    tangent = path[tangent_index, :2] - path[0, :2]
-    heading = math.atan2(float(tangent[1]), float(tangent[0]))
-    cosine = math.cos(heading)
-    sine = math.sin(heading)
+def validate_cloud_calibration(archive: np.lib.npyio.NpzFile, session_id: str) -> None:
+    required = (
+        "source_to_child_xyz",
+        "source_to_child_rpy_deg",
+        "rotate_output_world_with_child_axes",
+    )
+    missing = [key for key in required if key not in archive.files]
+    if missing:
+        raise ValueError(f"{session_id}: point-cloud cache lacks calibration metadata: {missing}")
 
-    def transform(values: np.ndarray) -> np.ndarray:
-        shifted = values - origin
-        output = shifted.copy()
-        output[:, 0] = cosine * shifted[:, 0] + sine * shifted[:, 1]
-        output[:, 1] = -sine * shifted[:, 0] + cosine * shifted[:, 1]
-        return output
+    xyz = np.asarray(archive["source_to_child_xyz"], dtype=np.float64)
+    rpy = np.asarray(archive["source_to_child_rpy_deg"], dtype=np.float64)
+    rotates_world = bool(np.asarray(archive["rotate_output_world_with_child_axes"]).item())
+    if not np.allclose(xyz, EXPECTED_SOURCE_TO_CHILD_XYZ, atol=1e-6):
+        raise ValueError(f"{session_id}: unexpected source_to_child_xyz: {xyz.tolist()}")
+    if not np.allclose(rpy, EXPECTED_SOURCE_TO_CHILD_RPY_DEG, atol=1e-6):
+        raise ValueError(f"{session_id}: unexpected source_to_child_rpy_deg: {rpy.tolist()}")
+    if not rotates_world:
+        raise ValueError(f"{session_id}: point-cloud cache was not rotated into body-world axes")
+
+
+def quaternion_wxyz_to_matrix(quaternion: np.ndarray) -> np.ndarray:
+    quaternion = np.asarray(quaternion, dtype=np.float64)
+    norm = float(np.linalg.norm(quaternion))
+    if not np.isfinite(norm) or norm < 1e-8:
+        raise ValueError(f"invalid trajectory quaternion: {quaternion.tolist()}")
+    w, x, y, z = quaternion / norm
+    return np.array(
+        [
+            [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+            [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+            [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
+        ],
+        dtype=np.float64,
+    )
+
+
+def world_to_base(
+    values: np.ndarray,
+    origin_world: np.ndarray,
+    orientation_world_base_wxyz: np.ndarray,
+) -> np.ndarray:
+    rotation_world_base = quaternion_wxyz_to_matrix(orientation_world_base_wxyz)
+    return ((values - origin_world) @ rotation_world_base).astype(np.float32)
+
+
+def localize_episode(
+    points: np.ndarray,
+    path: np.ndarray,
+    orientation_world_base_wxyz: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    origin = path[0].copy()
 
     path_xy = path[:, :2]
     cloud_xy = points[:, :2]
@@ -90,7 +132,10 @@ def localize_episode(points: np.ndarray, path: np.ndarray) -> tuple[np.ndarray, 
         distance_sq = np.sum((cloud_xy - path_point) ** 2, axis=1)
         min_distance_sq = np.minimum(min_distance_sq, distance_sq)
     cropped = points[min_distance_sq <= EPISODE_CROP_RADIUS_M**2]
-    return transform(cropped), transform(path)
+    return (
+        world_to_base(cropped, origin, orientation_world_base_wxyz),
+        world_to_base(path, origin, orientation_world_base_wxyz),
+    )
 
 
 def write_float32(path: Path, arrays: list[np.ndarray]) -> None:
@@ -123,17 +168,24 @@ def main() -> int:
         if not session_dir.is_dir():
             raise FileNotFoundError(session_dir)
         with np.load(session_dir / "cache/obstacles_global.npz") as archive:
+            validate_cloud_calibration(archive, session_id)
             raw_cloud = archive["points"].astype(np.float32)
         with np.load(session_dir / "cache/trajectory_test.npz") as archive:
             raw_path = archive["positions"].astype(np.float32)
+            raw_quaternions = archive["quaternions"].astype(np.float64)
             timestamps = archive["timestamps"].astype(np.float64)
         with np.load(session_dir / "cache/episodes.npz", allow_pickle=True) as archive:
             episodes = list(archive["episodes"])
 
-        center_xy = (np.quantile(raw_cloud[:, :2], 0.01, axis=0) + np.quantile(raw_cloud[:, :2], 0.99, axis=0)) / 2
-        base_z = float(np.median(raw_path[:, 2]))
-        cloud = deterministic_sample(raw_cloud, MAX_DAY_POINTS_PER_SESSION).copy()
-        path = raw_path[::5].copy()
+        session_cloud = world_to_base(raw_cloud, raw_path[0], raw_quaternions[0])
+        session_path = world_to_base(raw_path, raw_path[0], raw_quaternions[0])
+        center_xy = (
+            np.quantile(session_cloud[:, :2], 0.01, axis=0)
+            + np.quantile(session_cloud[:, :2], 0.99, axis=0)
+        ) / 2
+        base_z = float(np.median(session_path[:, 2]))
+        cloud = deterministic_sample(session_cloud, MAX_DAY_POINTS_PER_SESSION).copy()
+        path = session_path[::5].copy()
         for values in (cloud, path):
             values[:, :2] -= center_xy
             values[:, 0] += atlas_offset[0]
@@ -170,8 +222,13 @@ def main() -> int:
         total_duration += duration
 
         episode = episodes[selected_episode]
-        episode_path = raw_path[int(episode["start_idx"]) : int(episode["end_idx"]) + 1]
-        local_cloud, local_path = localize_episode(raw_cloud, episode_path)
+        episode_start = int(episode["start_idx"])
+        episode_path = raw_path[episode_start : int(episode["end_idx"]) + 1]
+        local_cloud, local_path = localize_episode(
+            raw_cloud,
+            episode_path,
+            raw_quaternions[episode_start],
+        )
         local_cloud = deterministic_sample(local_cloud, MAX_EPISODE_POINTS)
         local_path = local_path[::2]
         episode_id = f"episode-{group_id + 1}"
@@ -236,6 +293,17 @@ def main() -> int:
 
     metadata = {
         "generatedFrom": DAY,
+        "coordinateFrame": {
+            "source": "FAST-LIO body / inverted MID360 IMU",
+            "output": "vehicle base_link at D435i RGB origin",
+            "axes": "x=forward, y=left, z=up",
+            "sourceToChildXyzM": EXPECTED_SOURCE_TO_CHILD_XYZ.tolist(),
+            "sourceToChildRpyDeg": EXPECTED_SOURCE_TO_CHILD_RPY_DEG.tolist(),
+            "rotateOutputWorldWithChildAxes": True,
+            "trajectoryQuaternionOrder": "wxyz",
+            "dayFrame": "each session expressed in its first corrected base_link pose",
+            "episodeFrame": "selected episode start base_link",
+        },
         "primaryEpisode": episode_records[primary_index]["id"],
         "primaryFrames": primary_frames,
         "hero": {

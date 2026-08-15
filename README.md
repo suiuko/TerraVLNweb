@@ -26,6 +26,24 @@ The source day is 2026-04-23. All four bags from that date have processed
 Point-LIO map caches. Session maps retain their metric scale but are arranged as
 an atlas because each Point-LIO process initializes its own local frame.
 
+## Coordinate calibration
+
+The MID360 is mounted upside down. DATAMAKE converts its FAST-LIO source/body
+frame to the vehicle frame whose origin is the D435i RGB camera and whose axes
+are `x=forward`, `y=left`, `z=up`:
+
+```text
+source_to_child_xyz = [-0.009018516333866543, -0.04556812003983307, -0.03450206556781347] m
+source_to_child_rpy = [180.0, 0.0, 0.0] deg
+rotate_output_world_with_child_axes = true
+```
+
+`build_demo_assets.py` refuses caches without this exact calibration metadata.
+The cached cloud is not rotated by the fixed extrinsic a second time. Instead,
+each day map is expressed in its first corrected `base_link` pose and each local
+episode uses `R_world_base.T @ (p_world - t_world_base)` from the corrected
+trajectory quaternion (`wxyz`).
+
 ## Run locally
 
 ```bash
