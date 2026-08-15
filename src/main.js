@@ -102,13 +102,16 @@ function drawWaypoints(canvas, image, points, mode = "contain") {
 }
 
 function rawToScene(raw, index) {
-  return [raw[index], raw[index + 2] * 3, -raw[index + 1]];
+  // Vehicle frame -> Three.js: image-left stays left, forward points into the scene.
+  return [-raw[index + 1], raw[index + 2], -raw[index]];
 }
 
-function makePointGeometry(raw, ranges, palette) {
+function makePointGeometry(raw, ranges, palette, elevationColors = null) {
   const count = raw.length / 4;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
+  const elevationLow = elevationColors ? new THREE.Color(elevationColors[0]) : null;
+  const elevationHigh = elevationColors ? new THREE.Color(elevationColors[1]) : null;
   const zValues = [];
   for (let i = 0; i < count; i += 1) zValues.push(raw[i * 4 + 2]);
   const zMin = Math.min(...zValues);
@@ -124,7 +127,9 @@ function makePointGeometry(raw, ranges, palette) {
     const group = Math.max(0, Math.min(palette.length - 1, Math.round(raw[source + 3])));
     const high = new THREE.Color(palette[group]);
     const elevation = THREE.MathUtils.clamp((raw[source + 2] - zMin) / Math.max(0.01, zMax - zMin), 0, 1);
-    const color = HEIGHT_LOW.clone().lerp(high, 0.38 + elevation * 0.62);
+    const color = elevationLow
+      ? elevationLow.clone().lerp(elevationHigh, elevation)
+      : HEIGHT_LOW.clone().lerp(high, 0.38 + elevation * 0.62);
     colors[target] = color.r;
     colors[target + 1] = color.g;
     colors[target + 2] = color.b;
@@ -174,7 +179,12 @@ class PointCloudViewer {
     this.controls.minDistance = 8;
     this.controls.maxDistance = 2200;
 
-    const geometry = makePointGeometry(pointRaw, groups, options.palette || SESSION_COLORS);
+    const geometry = makePointGeometry(
+      pointRaw,
+      groups,
+      options.palette || SESSION_COLORS,
+      options.elevationColors,
+    );
     this.points = new THREE.Points(
       geometry,
       new THREE.PointsMaterial({
@@ -196,7 +206,7 @@ class PointCloudViewer {
     });
 
     const grid = new THREE.GridHelper(options.gridSize || 1100, options.gridDivisions || 22, "#344144", "#263033");
-    grid.position.y = options.gridY || -8;
+    grid.position.y = options.gridY ?? -8;
     this.scene.add(grid);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -217,13 +227,13 @@ class PointCloudViewer {
 
   fit(bounds, immediate = false) {
     const [x, y, z] = bounds.center;
-    const target = new THREE.Vector3(x, z * 3, -y);
+    const target = new THREE.Vector3(-y, z, -x);
     const radius = Math.max(bounds.radius, 8);
     const verticalFov = THREE.MathUtils.degToRad(this.camera.fov);
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * this.camera.aspect);
     const fitFov = Math.min(verticalFov, horizontalFov);
     const distance = (radius / Math.sin(fitFov / 2)) * (this.options.fitPadding ?? 1.05);
-    const direction = new THREE.Vector3(0.65, 1.2, 1).normalize();
+    const direction = new THREE.Vector3(0, 0.82, 1.3).normalize();
     this.controls.target.copy(target);
     this.camera.position.copy(target).addScaledVector(direction, distance);
     this.camera.near = Math.max(0.1, radius / 500);
@@ -389,10 +399,11 @@ async function setupEpisodes(metadata) {
       allBounds: metadata.episodes[0].bounds,
       initialGroup: metadata.primaryEpisode,
       palette: SESSION_COLORS,
-      pointSize: 0.2,
+      elevationColors: ["#35bfd1", "#f2b94b"],
+      pointSize: 0.3,
       gridSize: 60,
       gridDivisions: 12,
-      gridY: -2,
+      gridY: -0.65,
       fitPadding: 1,
     },
   );

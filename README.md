@@ -42,7 +42,9 @@ rotate_output_world_with_child_axes = true
 The cached cloud is not rotated by the fixed extrinsic a second time. Instead,
 each day map is expressed in its first corrected `base_link` pose and each local
 episode uses `R_world_base.T @ (p_world - t_world_base)` from the corrected
-trajectory quaternion (`wxyz`).
+trajectory quaternion (`wxyz`). Episode maps use the annotation's current RGB
+anchor rather than the start of the 15-second segment. The browser renders all
+three axes at a metric 1:1 scale; it does not exaggerate elevation.
 
 ## Run locally
 

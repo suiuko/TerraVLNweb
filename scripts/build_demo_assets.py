@@ -72,6 +72,26 @@ def load_annotation(session_dir: Path, episode_id: int) -> dict:
     raise ValueError(f"episode {episode_id} not found in {annotation_path}")
 
 
+def resolve_anchor_raw_index(
+    aligned_traj_indices: np.ndarray,
+    episode: dict,
+    annotation: dict,
+) -> int:
+    start_index = int(episode["start_idx"])
+    end_index = int(episode["end_idx"])
+    frame_indices = np.sort(
+        aligned_traj_indices[
+            (aligned_traj_indices >= start_index) & (aligned_traj_indices <= end_index)
+        ]
+    )
+    anchor_frame = int(annotation["meta"]["anchor_frame"])
+    if anchor_frame < 0 or anchor_frame >= len(frame_indices):
+        raise ValueError(
+            f"anchor frame {anchor_frame} is outside the episode's {len(frame_indices)} RGB-D frames"
+        )
+    return int(frame_indices[anchor_frame])
+
+
 def validate_cloud_calibration(archive: np.lib.npyio.NpzFile, session_id: str) -> None:
     required = (
         "source_to_child_xyz",
@@ -176,6 +196,8 @@ def main() -> int:
             timestamps = archive["timestamps"].astype(np.float64)
         with np.load(session_dir / "cache/episodes.npz", allow_pickle=True) as archive:
             episodes = list(archive["episodes"])
+        with np.load(session_dir / "cache/aligned.npz", allow_pickle=True) as archive:
+            aligned_traj_indices = archive["traj_indices"].astype(np.int64)
 
         session_cloud = world_to_base(raw_cloud, raw_path[0], raw_quaternions[0])
         session_path = world_to_base(raw_path, raw_path[0], raw_quaternions[0])
@@ -222,8 +244,10 @@ def main() -> int:
         total_duration += duration
 
         episode = episodes[selected_episode]
-        episode_start = int(episode["start_idx"])
-        episode_path = raw_path[episode_start : int(episode["end_idx"]) + 1]
+        annotation = load_annotation(session_dir, selected_episode)
+        episode_start = resolve_anchor_raw_index(aligned_traj_indices, episode, annotation)
+        episode_end = int(episode["end_idx"])
+        episode_path = raw_path[episode_start : episode_end + 1]
         local_cloud, local_path = localize_episode(
             raw_cloud,
             episode_path,
@@ -241,11 +265,12 @@ def main() -> int:
         episode_points.append(local_cloud_with_group)
         episode_paths.append(local_path_with_group)
 
-        annotation = load_annotation(session_dir, selected_episode)
         current_source = (session_dir / "qwen" / annotation["image"][-1]).resolve()
         image_name = f"{label.replace(':', '')}-e{selected_episode:02d}.jpg"
         shutil.copy2(current_source, episode_asset_dir / image_name)
         episode_bounds = bounds(np.concatenate((local_cloud, local_path), axis=0))
+        remaining_distance = float(np.linalg.norm(np.diff(episode_path, axis=0), axis=1).sum())
+        remaining_duration = float(timestamps[episode_end] - timestamps[episode_start])
         episode_records.append(
             {
                 "id": episode_id,
@@ -255,8 +280,10 @@ def main() -> int:
                 "pointCount": len(local_cloud),
                 "pathOffset": episode_path_offset,
                 "pathCount": len(local_path),
-                "distanceM": round(float(episode["distance"]), 3),
-                "durationS": round(float(episode["duration"]), 3),
+                "distanceM": round(remaining_distance, 3),
+                "durationS": round(remaining_duration, 3),
+                "anchorFrame": int(annotation["meta"]["anchor_frame"]),
+                "anchorRawIndex": episode_start,
                 "instruction": annotation["meta"]["instruction"],
                 "waypoints": annotation["meta"]["waypoints_px"],
                 "image": f"assets/episodes/{image_name}",
@@ -302,7 +329,8 @@ def main() -> int:
             "rotateOutputWorldWithChildAxes": True,
             "trajectoryQuaternionOrder": "wxyz",
             "dayFrame": "each session expressed in its first corrected base_link pose",
-            "episodeFrame": "selected episode start base_link",
+            "episodeFrame": "selected annotation anchor/current-frame base_link",
+            "displayScale": "metric 1:1 on x, y, and z",
         },
         "primaryEpisode": episode_records[primary_index]["id"],
         "primaryFrames": primary_frames,

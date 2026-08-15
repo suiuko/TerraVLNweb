@@ -567,8 +567,9 @@ a:focus-visible {
 }
 
 .axis-forward {
-  right: 20px;
-  bottom: 18px;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .axis-left {

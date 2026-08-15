@@ -17,7 +17,8 @@
     "rotateOutputWorldWithChildAxes": true,
     "trajectoryQuaternionOrder": "wxyz",
     "dayFrame": "each session expressed in its first corrected base_link pose",
-    "episodeFrame": "selected episode start base_link"
+    "episodeFrame": "selected annotation anchor/current-frame base_link",
+    "displayScale": "metric 1:1 on x, y, and z"
   },
   "primaryEpisode": "episode-4",
   "primaryFrames": [
@@ -160,11 +161,13 @@
       "sessionLabel": "18:49:19",
       "episode": 10,
       "pointOffset": 0,
-      "pointCount": 1996,
+      "pointCount": 1759,
       "pathOffset": 0,
-      "pathCount": 76,
-      "distanceM": 13.272,
-      "durationS": 15.003,
+      "pathCount": 68,
+      "distanceM": 11.949,
+      "durationS": 13.494,
+      "anchorFrame": 12,
+      "anchorRawIndex": 1521,
       "instruction": "Walk straight on the sidewalk beside the grassy hill, passing the lamp posts, until you reach the road ahead.",
       "waypoints": [
         [
@@ -191,23 +194,25 @@
       "image": "assets/episodes/184919-e10.jpg",
       "bounds": {
         "center": [
-          7.141200065612793,
-          -0.9290000200271606,
-          0.2888000011444092
+          5.736999988555908,
+          -0.45590001344680786,
+          0.5112000107765198
         ],
-        "radius": 26.9049
+        "radius": 24.8105
       }
     },
     {
       "id": "episode-2",
       "sessionLabel": "18:57:54",
       "episode": 16,
-      "pointOffset": 1996,
-      "pointCount": 4905,
-      "pathOffset": 76,
-      "pathCount": 76,
-      "distanceM": 17.963,
-      "durationS": 15.0,
+      "pointOffset": 1759,
+      "pointCount": 4804,
+      "pathOffset": 68,
+      "pathCount": 68,
+      "distanceM": 15.982,
+      "durationS": 13.409,
+      "anchorFrame": 12,
+      "anchorRawIndex": 2422,
       "instruction": "Drive straight past the stop sign and Lewes Court building, then follow the road past the construction fence on the right, curving slightly left as you go.",
       "waypoints": [
         [
@@ -234,23 +239,25 @@
       "image": "assets/episodes/185754-e16.jpg",
       "bounds": {
         "center": [
-          8.811400413513184,
-          1.3705999851226807,
-          1.0118999481201172
+          7.645699977874756,
+          1.6385999917984009,
+          0.8532000184059143
         ],
-        "radius": 31.1897
+        "radius": 30.3666
       }
     },
     {
       "id": "episode-3",
       "sessionLabel": "19:08:18",
       "episode": 44,
-      "pointOffset": 6901,
-      "pointCount": 3532,
-      "pathOffset": 152,
-      "pathCount": 76,
-      "distanceM": 18.105,
-      "durationS": 15.095,
+      "pointOffset": 6563,
+      "pointCount": 3646,
+      "pathOffset": 136,
+      "pathCount": 69,
+      "distanceM": 16.356,
+      "durationS": 13.6,
+      "anchorFrame": 12,
+      "anchorRawIndex": 6633,
       "instruction": "Walk straight on the paved path, passing the brick building with the 'This is US' banner on the left, then continue straight under the covered walkway ahead.",
       "waypoints": [
         [
@@ -277,23 +284,25 @@
       "image": "assets/episodes/190818-e44.jpg",
       "bounds": {
         "center": [
-          9.724499702453613,
-          0.3176000118255615,
-          0.9473999738693237
+          8.51039981842041,
+          0.7551000118255615,
+          0.8170999884605408
         ],
-        "radius": 31.1258
+        "radius": 30.8443
       }
     },
     {
       "id": "episode-4",
       "sessionLabel": "19:20:32",
       "episode": 36,
-      "pointOffset": 10433,
-      "pointCount": 2231,
-      "pathOffset": 228,
-      "pathCount": 76,
-      "distanceM": 15.557,
-      "durationS": 15.1,
+      "pointOffset": 10209,
+      "pointCount": 2254,
+      "pathOffset": 205,
+      "pathCount": 69,
+      "distanceM": 14.261,
+      "durationS": 13.7,
+      "anchorFrame": 12,
+      "anchorRawIndex": 5429,
       "instruction": "Proceed straight on the paved path, staying to the left of the grass and right of the road, toward the 'Pevensy II' building entrance.",
       "waypoints": [
         [
@@ -320,11 +329,11 @@
       "image": "assets/episodes/192032-e36.jpg",
       "bounds": {
         "center": [
-          7.7866997718811035,
-          -0.7290999889373779,
-          1.0851000547409058
+          7.059100151062012,
+          -0.13760000467300415,
+          0.8772000074386597
         ],
-        "radius": 29.8364
+        "radius": 29.564
       }
     }
   ]
