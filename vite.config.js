@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
-export default defineConfig(({ command }) => ({
-  base: command === "build" ? "/VLNdataweb/" : "/",
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === "build" || isPreview ? "/VLNdataweb/" : "/",
   build: {
     rollupOptions: {
       output: {

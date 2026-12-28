@@ -5,189 +5,686 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="VLNdata is a continuous real-world vision-language navigation dataset collected on a wheeled robot."
+      content="VLNdata is a continuous real-world vision-language navigation dataset collected on a wheeled robot, pairing synchronized RGB-D, calibrated Livox MID-360 LiDAR, Point-LIO odometry, language instructions, and pixel-to-metric waypoint supervision."
     />
-    <meta name="theme-color" content="#101617" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>VLNdata | Continuous Real-World Navigation</title>
+    <meta name="theme-color" content="#0e1415" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="VLNdata | Continuous Real-World Vision-Language Navigation" />
+    <meta
+      property="og:description"
+      content="24.44 hours, 97.5 km, 90,400 language-grounded trajectory samples. Explore calibrated 3D Point-LIO maps, dense episode clouds, and pixel waypoint annotations in the browser."
+    />
+    <meta property="og:url" content="https://suiuko.github.io/VLNdataweb/" />
+    <meta property="og:image" content="https://suiuko.github.io/VLNdataweb/assets/hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VLNdata | Continuous Real-World Vision-Language Navigation" />
+    <meta
+      name="twitter:description"
+      content="Interactive 3D point cloud atlas and episode explorer for continuous real-world outdoor robot VLN."
+    />
+    <meta name="twitter:image" content="https://suiuko.github.io/VLNdataweb/assets/hero.jpg" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <title>VLNdata | Continuous Real-World Vision-Language Navigation</title>
   </head>
   <body>
     <header class="site-header" id="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
         <a class="brand" href="#top" aria-label="VLNdata home">
           <span class="brand-mark">V</span>
-          <span>VLNdata</span>
+          <span class="brand-name">VLNdata</span>
+          <span class="brand-tag">2026</span>
         </a>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
           <i data-lucide="menu"></i>
         </button>
         <div class="nav-panel" id="nav-panel">
-          <div class="nav-links">
+          <div class="nav-links" id="nav-links">
             <a href="#overview">Overview</a>
-            <a href="#day-map">Day map</a>
+            <a href="#pipeline">Pipeline</a>
+            <a href="#day-map">Day Atlas</a>
             <a href="#episodes">Episodes</a>
             <a href="#sample">Sample</a>
+            <a href="#calibration">Calibration</a>
+            <a href="#citation">Cite</a>
           </div>
-          <div class="release-links" aria-label="Release status">
-            <span><i data-lucide="code-2"></i> Code <b>Coming soon</b></span>
-            <span><i data-lucide="database"></i> Data <b>Coming soon</b></span>
-          </div>
+          <div class="nav-actions" id="header-actions" aria-label="Project links"></div>
         </div>
       </nav>
+      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </header>
 
     <main>
       <section class="hero" id="top" aria-labelledby="hero-title">
-        <img id="hero-image" class="hero-image" alt="Outdoor campus navigation view from the robot" />
+        <img id="hero-image" class="hero-image" alt="Outdoor campus navigation view from the wheeled robot" />
         <canvas id="hero-waypoints" class="hero-waypoints" aria-hidden="true"></canvas>
         <div class="hero-shade" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <p class="eyebrow">Continuous real-world robot navigation</p>
-          <h1 id="hero-title">VLNdata</h1>
-          <p class="hero-subtitle">
-            Language-grounded trajectories across long, continuous outdoor campus routes.
-          </p>
-          <div class="hero-actions" aria-label="Release status">
-            <button type="button" disabled><i data-lucide="code-2"></i> Code coming soon</button>
-            <button type="button" disabled><i data-lucide="database"></i> Dataset coming soon</button>
+
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="hero-pill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="hero-badge">Continuous Real-World VLN · Dataset Preview</span>
+            </p>
+            <h1 id="hero-title">VLNdata</h1>
+            <p class="hero-subtitle" id="hero-subtitle">
+              Language-grounded trajectories across long, continuous outdoor campus routes.
+            </p>
+            <div class="hero-authors" id="hero-authors"></div>
+            <div class="hero-actions" id="hero-actions" aria-label="Project resources"></div>
           </div>
-          <div class="hero-task">
-            <span id="hero-label"></span>
+
+          <aside class="hero-task-card" aria-label="Featured annotated episode">
+            <div class="hero-task-head">
+              <span class="hero-task-label" id="hero-label"></span>
+              <button
+                type="button"
+                class="ghost-chip"
+                id="hero-toggle-waypoints"
+                aria-pressed="true"
+                title="Toggle pixel waypoint overlay on hero photo"
+              >
+                <i data-lucide="eye"></i>
+                <span>Waypoints</span>
+              </button>
+            </div>
             <p id="hero-instruction"></p>
-          </div>
+            <div class="hero-task-meta">
+              <span>5 pixel waypoints</span>
+              <span>640 × 480 D435i RGB</span>
+              <span>Outdoor campus POV</span>
+            </div>
+          </aside>
         </div>
-        <a class="hero-next" href="#overview" aria-label="Continue to dataset overview">
+
+        <a class="hero-next" href="#metrics" aria-label="Continue to dataset statistics">
           <i data-lucide="arrow-down"></i>
         </a>
       </section>
 
-      <section class="metrics" aria-label="Dataset statistics">
-        <div><strong>24.44</strong><span>hours</span></div>
-        <div><strong>97.5</strong><span>kilometres</span></div>
-        <div><strong>104</strong><span>ROS bags</span></div>
-        <div><strong>4.4</strong><span>TB raw</span></div>
-        <div><strong>5,608</strong><span>bank episodes</span></div>
-        <div><strong>90,400</strong><span>trajectory samples</span></div>
-      </section>
+      <section class="metrics" id="metrics" aria-label="Dataset statistics"></section>
 
       <section class="overview section-pad" id="overview">
-        <div class="section-heading">
-          <p class="eyebrow dark">Dataset overview</p>
-          <h2>Navigation as a synchronized, executable record.</h2>
+        <div class="overview-top">
+          <div class="section-heading">
+            <p class="eyebrow dark">Abstract &amp; Motivation</p>
+            <h2>Navigation as a synchronized, executable record.</h2>
+          </div>
+          <div class="overview-copy">
+            <p>
+              <strong>VLNdata</strong> captures continuous outdoor wheeled-robot navigation across a
+              university campus, aligning forward Intel RealSense D435i RGB-D observations,
+              calibrated Livox MID-360 LiDAR geometry, Point-LIO odometry, natural-language task
+              instructions, image-plane waypoint supervision, and local-frame future trajectories.
+            </p>
+            <p>
+              Unlike short, isolated clips that crop away route context, long uninterrupted sessions
+              preserve real-world transitions—curbs, crosswalks, speed bumps, pedestrians, pauses,
+              and landmark-anchored turns—supporting both metric mapping and vision-language policy
+              learning.
+            </p>
+          </div>
         </div>
-        <div class="overview-copy">
-          <p>
-            Each recording aligns forward RGB-D observations, LiDAR geometry, robot motion,
-            language tasks, pixel-space waypoint supervision, and future trajectories in the
-            robot's local frame.
-          </p>
-          <p>
-            Long sessions preserve the transitions, turns, obstacles, pauses, and route context
-            that short curated clips usually remove.
-          </p>
+
+        <div class="highlight-grid" aria-label="Key dataset highlights">
+          <article class="highlight-card">
+            <span class="card-index">01</span>
+            <h3>Continuous Long-Horizon Runs</h3>
+            <p>
+              24.44 hours and 97.5 km recorded across 104 synchronized ROS bags, keeping continuous
+              outdoor dynamics intact across 5,608 trajectory bank episodes.
+            </p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-index">02</span>
+            <h3>Metric 1:1 Multi-Sensor Alignment</h3>
+            <p>
+              Inverted MID-360 scans are transformed via verified extrinsics into the D435i RGB
+              <code>base_link</code> frame (<code>x</code> forward, <code>y</code> left, <code>z</code> up) with
+              per-point motion compensation.
+            </p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-index">03</span>
+            <h3>Pixel &amp; Metric Supervision</h3>
+            <p>
+              90,400 grounded units pair 4 chronological RGB observations and landmark-specific
+              instructions with 5 pixel waypoints and 24 future local poses.
+            </p>
+          </article>
+          <article class="highlight-card">
+            <span class="card-index">04</span>
+            <h3>Lightweight Static Web Preview</h3>
+            <p>
+              This GitHub showcase ships only compact derived float32 point clouds and 9 JPEG frames
+              for direct in-browser inspection—no private bags or checkpoints.
+            </p>
+          </article>
         </div>
+
         <div class="modalities" aria-label="Recorded modalities">
-          <span><i data-lucide="camera"></i> RGB-D</span>
-          <span><i data-lucide="scan-line"></i> LiDAR</span>
-          <span><i data-lucide="navigation"></i> Odometry</span>
-          <span><i data-lucide="message-square-text"></i> Language</span>
-          <span><i data-lucide="route"></i> Trajectories</span>
+          <div class="modality-item">
+            <i data-lucide="camera"></i>
+            <div>
+              <strong>RGB-D</strong>
+              <span>D435i · 640 × 480</span>
+            </div>
+          </div>
+          <div class="modality-item">
+            <i data-lucide="scan-line"></i>
+            <div>
+              <strong>3D LiDAR</strong>
+              <span>Livox MID-360 · 5 cm</span>
+            </div>
+          </div>
+          <div class="modality-item">
+            <i data-lucide="navigation"></i>
+            <div>
+              <strong>Odometry</strong>
+              <span>Point-LIO · wxyz poses</span>
+            </div>
+          </div>
+          <div class="modality-item">
+            <i data-lucide="message-square-text"></i>
+            <div>
+              <strong>Language</strong>
+              <span>Landmark-grounded</span>
+            </div>
+          </div>
+          <div class="modality-item">
+            <i data-lucide="route"></i>
+            <div>
+              <strong>Trajectories</strong>
+              <span>Waypoints + base_link</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pipeline section-pad" id="pipeline" aria-labelledby="pipeline-title">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow dark">Data Pipeline</p>
+            <h2 id="pipeline-title">From raw ROS bags to grounded training units.</h2>
+          </div>
+          <p class="section-lead">
+            Every preview point cloud and episode annotation below follows the exact calibrated
+            processing chain used to assemble the VLNdata corpus.
+          </p>
+        </div>
+
+        <div class="pipeline-diagram" role="list" aria-label="Four-stage processing pipeline">
+          <article class="pipeline-step" role="listitem">
+            <div class="step-top">
+              <span class="step-num">STAGE 01</span>
+              <i data-lucide="cpu"></i>
+            </div>
+            <h3>On-Robot Capture</h3>
+            <p>
+              Synchronized wheeled-robot recording with forward Intel RealSense D435i RGB-D and
+              inverted Livox MID-360 LiDAR/IMU streams.
+            </p>
+            <div class="step-tags">
+              <span>104 ROS bags</span>
+              <span>4.4 TB raw</span>
+            </div>
+          </article>
+
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+
+          <article class="pipeline-step" role="listitem">
+            <div class="step-top">
+              <span class="step-num">STAGE 02</span>
+              <i data-lucide="compass"></i>
+            </div>
+            <h3>Calibration &amp; Point-LIO</h3>
+            <p>
+              FAST-LIO / Point-LIO estimates 6-DoF session trajectories; calibrated
+              <code>180°</code> roll extrinsic maps scans into D435i <code>base_link</code>.
+            </p>
+            <div class="step-tags">
+              <span>RPY [180°, 0°, 0°]</span>
+              <span>wxyz poses</span>
+            </div>
+          </article>
+
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+
+          <article class="pipeline-step" role="listitem">
+            <div class="step-top">
+              <span class="step-num">STAGE 03</span>
+              <i data-lucide="layers"></i>
+            </div>
+            <h3>Deskew &amp; Slicing</h3>
+            <p>
+              Per-point Livox <code>offset_time</code> motion compensation, self-body box removal,
+              and 0.05 m voxel filtering (≥ 2 returns) around episode anchors.
+            </p>
+            <div class="step-tags">
+              <span>0.05 m voxels</span>
+              <span>5,608 episodes</span>
+            </div>
+          </article>
+
+          <div class="pipeline-arrow" aria-hidden="true">→</div>
+
+          <article class="pipeline-step" role="listitem">
+            <div class="step-top">
+              <span class="step-num">STAGE 04</span>
+              <i data-lucide="route"></i>
+            </div>
+            <h3>Supervision Export</h3>
+            <p>
+              Exports 4-frame RGB history, landmark-grounded natural language, 5 image-plane
+              waypoints, and 24 local future positions at each anchor frame.
+            </p>
+            <div class="step-tags">
+              <span>90,400 samples</span>
+              <span>metric 1:1</span>
+            </div>
+          </article>
         </div>
       </section>
 
       <section class="day-map" id="day-map" aria-labelledby="day-map-title">
-        <div class="map-heading">
-          <p class="eyebrow light">23 April 2026 · four mapped sessions</p>
-          <h2 id="day-map-title">Full-day point cloud atlas</h2>
-          <p>Calibrated vehicle-frame Point-LIO sessions, arranged at one shared metric scale.</p>
+        <canvas id="day-map-canvas" aria-label="Interactive full-day 3D point cloud atlas"></canvas>
+
+        <div class="viewer-status" id="day-map-status" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Streaming 198,197 metric LiDAR points…</span>
         </div>
-        <canvas id="day-map-canvas" aria-label="Interactive full-day point cloud map"></canvas>
+
+        <div class="map-heading">
+          <p class="eyebrow light">23 April 2026 · Four Mapped Sessions</p>
+          <h2 id="day-map-title">Full-day point cloud atlas</h2>
+          <p>
+            Calibrated vehicle-frame Point-LIO sessions arranged at a shared 1:1 metric scale.
+            Select any session or legend chip to smoothly fly the camera.
+          </p>
+        </div>
+
         <div class="map-toolbar">
           <div class="segmented" id="day-map-tabs" aria-label="Map session"></div>
-          <div class="icon-tools">
+          <div class="segmented" id="day-camera-presets" aria-label="Camera preset">
+            <button type="button" data-preset="orbit" class="active">3D</button>
+            <button type="button" data-preset="top">Top</button>
+            <button type="button" data-preset="oblique">Low</button>
+          </div>
+          <div class="icon-tools" aria-label="Point cloud display controls">
+            <button id="day-color-mode" type="button" title="Toggle Session / Height coloring" aria-label="Toggle Session or Height coloring">
+              <i data-lucide="layers"></i>
+            </button>
+            <button id="day-toggle-paths" type="button" class="active-tool" title="Toggle trajectory paths" aria-label="Toggle trajectory paths" aria-pressed="true">
+              <i data-lucide="route"></i>
+            </button>
+            <button id="day-size-down" type="button" title="Decrease point size" aria-label="Decrease point size">
+              <span class="size-glyph">−</span>
+            </button>
+            <button id="day-size-up" type="button" title="Increase point size" aria-label="Increase point size">
+              <span class="size-glyph">+</span>
+            </button>
             <button id="map-motion" type="button" title="Pause rotation" aria-label="Pause rotation">
               <i data-lucide="pause"></i>
             </button>
             <button id="map-reset" type="button" title="Reset camera" aria-label="Reset camera">
               <i data-lucide="rotate-ccw"></i>
             </button>
+            <button id="day-fullscreen" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+              <i data-lucide="maximize-2"></i>
+            </button>
           </div>
         </div>
-        <div class="map-legend" id="map-legend"></div>
-        <div class="map-readout" id="map-readout"></div>
+
+        <div class="map-footer-bar">
+          <div class="map-legend" id="map-legend" aria-label="Session legend"></div>
+          <div class="map-meta-right">
+            <div class="map-readout" id="map-readout"></div>
+            <div class="map-hint">Drag orbit · Scroll zoom · Right-drag pan</div>
+          </div>
+        </div>
       </section>
 
-      <section class="episodes section-pad" id="episodes">
+      <section class="episodes section-pad" id="episodes" aria-labelledby="episodes-title">
         <div class="section-heading row-heading">
           <div>
-            <p class="eyebrow dark">Episode comparison</p>
-            <h2>One day, four local decisions.</h2>
+            <p class="eyebrow dark">Synchronized 3D + 2D Explorer</p>
+            <h2 id="episodes-title">One day, four local decisions.</h2>
           </div>
-          <div class="episode-tabs" id="episode-tabs" aria-label="Episode selection"></div>
+          <div class="episode-nav-group">
+            <div class="episode-tabs" id="episode-tabs" aria-label="Episode selection"></div>
+            <div class="episode-step-btns">
+              <button type="button" id="episode-prev" aria-label="Previous episode" title="Previous episode">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <button type="button" id="episode-next" aria-label="Next episode" title="Next episode">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="episode-stage">
           <div class="episode-map-wrap">
-            <canvas id="episode-map-canvas" aria-label="Selected episode point cloud map"></canvas>
+            <canvas id="episode-map-canvas" aria-label="Selected episode dense 3D point cloud map"></canvas>
+
+            <div class="viewer-status" id="episode-map-status" role="status" aria-live="polite">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading dense local LiDAR cloud…</span>
+            </div>
+
+            <div class="episode-map-controls">
+              <div class="segmented compact" id="episode-camera-presets" aria-label="Episode camera view">
+                <button type="button" data-preset="pov" title="Align camera with robot forward RGB view">Driver POV</button>
+                <button type="button" data-preset="iso" class="active">3D Iso</button>
+                <button type="button" data-preset="top">Top BEV</button>
+              </div>
+              <div class="icon-tools compact">
+                <button id="episode-color-mode" type="button" title="Toggle Height / Range coloring" aria-label="Toggle Height or Range coloring">
+                  <i data-lucide="layers"></i>
+                </button>
+                <button id="episode-size-down" type="button" title="Decrease point size" aria-label="Decrease point size">
+                  <span class="size-glyph">−</span>
+                </button>
+                <button id="episode-size-up" type="button" title="Increase point size" aria-label="Increase point size">
+                  <span class="size-glyph">+</span>
+                </button>
+                <button id="episode-reset" type="button" title="Reset camera" aria-label="Reset camera">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
+            </div>
+
             <div class="episode-axis">
-              <span class="axis-forward">↑ x · forward</span>
-              <span class="axis-left">← y · left</span>
+              <span class="axis-forward">↑ +x · forward</span>
+              <span class="axis-left">← +y · left</span>
+              <span class="axis-origin" id="episode-cloud-badge">5 cm voxel · base_link origin</span>
             </div>
           </div>
+
           <div class="episode-visual">
             <div class="episode-image-wrap">
               <img id="episode-image" alt="Current robot RGB frame for the selected episode" />
               <canvas id="episode-waypoints" aria-hidden="true"></canvas>
-              <span class="frame-label">Current RGB · 640 × 480</span>
+              <button
+                type="button"
+                class="frame-toggle"
+                id="episode-toggle-waypoints"
+                aria-pressed="true"
+                title="Toggle pixel waypoints overlay"
+              >
+                <i data-lucide="eye"></i>
+                <span>Waypoints</span>
+              </button>
+              <span class="frame-label" id="episode-frame-badge">Current RGB · 640 × 480</span>
             </div>
+
             <p class="episode-task-label" id="episode-label"></p>
             <blockquote id="episode-instruction"></blockquote>
+
+            <div class="waypoint-bar" aria-label="Pixel waypoint coordinates">
+              <span class="waypoint-bar-title">Pixel Waypoints (u, v) · hover to highlight</span>
+              <div class="waypoint-chips" id="episode-waypoint-chips"></div>
+            </div>
+
             <dl class="episode-facts">
               <div><dt>Distance</dt><dd id="episode-distance"></dd></div>
               <div><dt>Duration</dt><dd id="episode-duration"></dd></div>
-              <div><dt>Map points</dt><dd id="episode-points"></dd></div>
-              <div><dt>Waypoints</dt><dd>5 px</dd></div>
+              <div><dt>Dense Voxels</dt><dd id="episode-points"></dd></div>
+              <div><dt>Future Poses</dt><dd id="episode-path-count"></dd></div>
             </dl>
           </div>
         </div>
       </section>
 
-      <section class="sample section-pad" id="sample">
+      <section class="sample section-pad" id="sample" aria-labelledby="sample-title">
         <div class="section-heading sample-heading">
           <div>
-            <p class="eyebrow dark">Minimum public preview</p>
-            <h2>A single training unit.</h2>
+            <p class="eyebrow dark">Minimum Public Preview</p>
+            <h2 id="sample-title">A single training unit.</h2>
           </div>
-          <p>
-            Four chronological RGB observations, one language task, five pixel waypoints,
-            and the matching local trajectory context. No model weights are included.
-          </p>
+          <div class="sample-head-right">
+            <p>
+              Four chronological RGB observations leading up to the anchor frame <code>t0</code>,
+              paired with one language task, five pixel waypoints, and local metric trajectory
+              context.
+            </p>
+            <div class="sample-playback">
+              <button type="button" id="sample-play" class="sample-play-btn">
+                <i data-lucide="play"></i>
+                <span>Step sequence</span>
+              </button>
+              <span class="sample-active-label" id="sample-active-label">Inspecting t0 · current</span>
+            </div>
+          </div>
         </div>
+
         <div class="frame-strip" id="frame-strip"></div>
-        <div class="sample-schema" aria-label="Sample schema">
-          <span>rgb_history <b>[4, H, W, 3]</b></span>
-          <span>waypoints_uv <b>[5, 2]</b></span>
-          <span>traj_xy <b>[24, 2]</b></span>
-          <span>base_link <b>x forward · y left</b></span>
+
+        <div class="sample-details">
+          <div class="schema-card">
+            <div class="panel-header">
+              <span>Tensor &amp; Coordinate Schema</span>
+              <span class="mono-pill">Anchor base_link</span>
+            </div>
+            <div class="schema-rows" aria-label="Sample tensor schema">
+              <div class="schema-row">
+                <code>rgb_history</code>
+                <strong>[4, 480, 640, 3]</strong>
+                <span>4 chronological D435i frames (t-3 … t0)</span>
+              </div>
+              <div class="schema-row">
+                <code>instruction</code>
+                <strong>string</strong>
+                <span>Landmark-grounded navigation command</span>
+              </div>
+              <div class="schema-row">
+                <code>waypoints_uv</code>
+                <strong>[5, 2]</strong>
+                <span>Image-plane pixel targets on current RGB</span>
+              </div>
+              <div class="schema-row">
+                <code>traj_xy</code>
+                <strong>[24, 2]</strong>
+                <span>Future robot positions in local base_link</span>
+              </div>
+              <div class="schema-row">
+                <code>local_cloud</code>
+                <strong>[N, 3] float32</strong>
+                <span>Motion-compensated 5 cm LiDAR voxels</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-card">
+            <div class="panel-header">
+              <div class="code-tabs" id="inspector-tabs" role="tablist">
+                <button type="button" role="tab" data-tab="json" class="active" aria-selected="true">
+                  <i data-lucide="file-code-2"></i>
+                  <span>Episode JSON</span>
+                </button>
+                <button type="button" role="tab" data-tab="tree" aria-selected="false">
+                  <i data-lucide="terminal"></i>
+                  <span>Public Assets</span>
+                </button>
+              </div>
+              <button type="button" class="copy-btn" id="inspector-copy" aria-label="Copy snippet">
+                <i data-lucide="copy"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="code-block"><code id="inspector-code"></code></pre>
+          </div>
         </div>
       </section>
 
-      <section class="release-band">
-        <p class="eyebrow light">Release status</p>
-        <h2>Paper, code, and dataset are coming soon.</h2>
-        <p>The public release will include documentation, processing tools, split manifests, and download instructions.</p>
-        <div class="release-band-actions">
-          <span><i data-lucide="file-text"></i> Paper · Coming soon</span>
-          <span><i data-lucide="code-2"></i> Code · Coming soon</span>
-          <span><i data-lucide="database"></i> Data · Coming soon</span>
+      <section class="calibration section-pad" id="calibration" aria-labelledby="calibration-title">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow dark">Hardware &amp; Reproducibility</p>
+            <h2 id="calibration-title">Coordinate calibration &amp; quick start.</h2>
+          </div>
+          <p class="section-lead">
+            The Livox MID-360 is mounted upside down. Every published map verifies the exact
+            extrinsic metadata before exporting 1:1 metric point clouds.
+          </p>
+        </div>
+
+        <div class="calibration-grid">
+          <div class="calib-card">
+            <div class="panel-header light-header">
+              <span>Sensor Extrinsic &amp; Vehicle Frame Convention</span>
+              <span class="mono-pill dark-pill">Verified on build</span>
+            </div>
+
+            <div class="frame-diagram-wrap">
+              <svg
+                class="frame-diagram"
+                viewBox="0 0 560 220"
+                role="img"
+                aria-label="Diagram showing inverted Livox MID-360 transformed by 180 degree roll into the D435i RGB base_link frame with x forward, y left, and z up"
+              >
+                <defs>
+                  <marker id="arrow-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ee593f" />
+                  </marker>
+                  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f9b57" />
+                  </marker>
+                  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#239cad" />
+                  </marker>
+                  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#111718" />
+                  </marker>
+                </defs>
+
+                <!-- Left box: Inverted MID-360 -->
+                <rect x="14" y="24" width="166" height="172" rx="4" fill="#101617" />
+                <text x="30" y="50" fill="#81d5df" font-size="10" font-weight="700" font-family="ui-monospace, monospace">SOURCE · FAST-LIO</text>
+                <text x="30" y="72" fill="#ffffff" font-size="14" font-weight="700">Livox MID-360</text>
+                <text x="30" y="90" fill="#a8b5b7" font-size="11">Inverted mount (180° X)</text>
+                <line x1="66" y1="142" x2="122" y2="142" stroke="#ee593f" stroke-width="2.2" marker-end="url(#arrow-coral)" />
+                <line x1="66" y1="142" x2="66" y2="178" stroke="#239cad" stroke-width="2.2" marker-end="url(#arrow-cyan)" />
+                <line x1="66" y1="142" x2="40" y2="122" stroke="#4f9b57" stroke-width="2.2" marker-end="url(#arrow-green)" />
+                <text x="128" y="146" fill="#ee593f" font-size="11" font-family="ui-monospace, monospace">+x</text>
+                <text x="74" y="182" fill="#81d5df" font-size="11" font-family="ui-monospace, monospace">+z (down)</text>
+                <text x="26" y="116" fill="#75b77b" font-size="11" font-family="ui-monospace, monospace">+y</text>
+
+                <!-- Center transform arrow -->
+                <line x1="194" y1="110" x2="344" y2="110" stroke="#111718" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-ink)" />
+                <rect x="205" y="64" width="128" height="34" rx="3" fill="#ffffff" stroke="#d0d6d3" />
+                <text x="269" y="79" text-anchor="middle" fill="#111718" font-size="10" font-weight="700" font-family="ui-monospace, monospace">RPY [180°, 0°, 0°]</text>
+                <text x="269" y="92" text-anchor="middle" fill="#5c6668" font-size="9.5" font-family="ui-monospace, monospace">diag(1, −1, −1)</text>
+                <text x="269" y="130" text-anchor="middle" fill="#465052" font-size="10" font-family="ui-monospace, monospace">t = [-9.0, -45.6, -34.5] mm</text>
+                <text x="269" y="146" text-anchor="middle" fill="#6d7779" font-size="9.5" font-family="ui-monospace, monospace">Rᵀ(p_world − t_base)</text>
+
+                <!-- Right box: Vehicle base_link -->
+                <rect x="358" y="24" width="188" height="172" rx="4" fill="#ffffff" stroke="#cfd5d2" />
+                <text x="374" y="50" fill="#a43d2c" font-size="10" font-weight="700" font-family="ui-monospace, monospace">OUTPUT · BASE_LINK</text>
+                <text x="374" y="72" fill="#111718" font-size="14" font-weight="700">D435i RGB Origin</text>
+                <text x="374" y="90" fill="#5b6668" font-size="11">Metric 1:1 vehicle frame</text>
+                <line x1="436" y1="158" x2="500" y2="158" stroke="#ee593f" stroke-width="2.4" marker-end="url(#arrow-coral)" />
+                <line x1="436" y1="158" x2="436" y2="112" stroke="#239cad" stroke-width="2.4" marker-end="url(#arrow-cyan)" />
+                <line x1="436" y1="158" x2="404" y2="136" stroke="#4f9b57" stroke-width="2.4" marker-end="url(#arrow-green)" />
+                <text x="505" y="162" fill="#b43e29" font-size="11" font-weight="700" font-family="ui-monospace, monospace">+x fwd</text>
+                <text x="443" y="114" fill="#1b7e8d" font-size="11" font-weight="700" font-family="ui-monospace, monospace">+z up</text>
+                <text x="374" y="131" fill="#3a7d42" font-size="11" font-weight="700" font-family="ui-monospace, monospace">+y left</text>
+              </svg>
+            </div>
+
+            <dl class="calib-specs" id="calib-specs"></dl>
+          </div>
+
+          <div class="quickstart-stack">
+            <div class="inspector-card">
+              <div class="panel-header">
+                <div class="code-tabs" id="quickstart-tabs" role="tablist">
+                  <button type="button" role="tab" data-cmd="local" class="active" aria-selected="true">
+                    <i data-lucide="terminal"></i>
+                    <span>Run Locally</span>
+                  </button>
+                  <button type="button" role="tab" data-cmd="rebuild" aria-selected="false">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <span>Rebuild Preview</span>
+                  </button>
+                </div>
+                <button type="button" class="copy-btn" id="quickstart-copy" aria-label="Copy command">
+                  <i data-lucide="copy"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="quickstart-code"></code></pre>
+            </div>
+
+            <div class="scope-card">
+              <h3>Public Preview Scope</h3>
+              <p>
+                Built for safe, fast static deployment via GitHub Pages. Derived preview artifacts
+                are committed so no private dataset mount is needed to inspect the demo.
+              </p>
+              <div class="scope-columns">
+                <div>
+                  <span class="scope-tag included">Included in showcase</span>
+                  <ul>
+                    <li>4-session Point-LIO full-day atlas (2026-04-23)</li>
+                    <li>4 motion-compensated 5 cm episode clouds</li>
+                    <li>4-frame chronological RGB training unit</li>
+                    <li>Current RGB frames &amp; 5 pixel waypoints</li>
+                  </ul>
+                </div>
+                <div>
+                  <span class="scope-tag excluded">Not bundled here</span>
+                  <ul>
+                    <li>Raw 4.4 TB ROS bags &amp; depth streams</li>
+                    <li>Complete multi-day trajectory bank</li>
+                    <li>Model predictions, adapters, or checkpoints</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="release-band section-pad" id="citation" aria-labelledby="release-title">
+        <div class="release-top">
+          <div>
+            <p class="eyebrow light">Release Roadmap &amp; Citation</p>
+            <h2 id="release-title">Open release in progress.</h2>
+          </div>
+          <p class="release-intro">
+            Star or watch the GitHub repository to follow updates as the paper, processing toolkit,
+            split manifests, and full dataset archives go live.
+          </p>
+        </div>
+
+        <div class="roadmap-grid" id="roadmap-grid"></div>
+
+        <div class="citation-panel">
+          <div class="citation-head">
+            <div>
+              <span class="eyebrow light">Citation</span>
+              <h3>Cite VLNdata</h3>
+            </div>
+            <button type="button" class="copy-btn light-copy" id="bibtex-copy">
+              <i data-lucide="copy"></i>
+              <span>Copy BibTeX</span>
+            </button>
+          </div>
+          <pre class="bibtex-block"><code id="bibtex-code"></code></pre>
         </div>
       </section>
     </main>
 
     <footer>
-      <a class="brand footer-brand" href="#top"><span class="brand-mark">V</span><span>VLNdata</span></a>
-      <p>Continuous outdoor vision-language navigation.</p>
-      <span>Preview release · 2026</span>
+      <div class="footer-left">
+        <a class="brand footer-brand" href="#top">
+          <span class="brand-mark">V</span>
+          <span>VLNdata</span>
+        </a>
+        <p>Continuous outdoor vision-language navigation dataset showcase.</p>
+      </div>
+      <div class="footer-links" id="footer-links"></div>
+      <span class="footer-note">GitHub Pages Preview · 2026</span>
     </footer>
 
     <script type="module" src="/src/main.js"></script>
