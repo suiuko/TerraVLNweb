@@ -18,9 +18,9 @@ export const SITE_CONFIG = {
     pagesUrl: "https://suiuko.github.io/TerraVLNweb/",
     authors: [
       {
-        name: "TerraVLN Contributors",
+        name: "Gaojing Zhang",
         affiliation: "1",
-        url: "https://github.com/suiuko/TerraVLNweb",
+        url: "https://github.com/suiuko",
       },
     ],
     affiliations: [
@@ -132,7 +132,7 @@ npm run build`,
 
   bibtex: `@misc{terravln2026,
   title        = {TerraVLN: Multi-Season Real-World Outdoor Vision-Language Navigation Dataset},
-  author       = {TerraVLN Contributors},
+  author       = {Gaojing Zhang},
   year         = {2026},
   howpublished = {\\url{https://suiuko.github.io/TerraVLNweb/}},
   note         = {Version 0.1 public preview; audited on-disk subset with full release forthcoming}

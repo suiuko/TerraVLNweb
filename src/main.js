@@ -32,6 +32,7 @@ import {
   createIcons,
 } from "lucide";
 import { SITE_CONFIG } from "./site-config.js";
+import { TRANSLATIONS } from "./i18n.js";
 import "./style.css";
 
 const BASE_URL = import.meta.env.BASE_URL;
@@ -45,16 +46,16 @@ const SURFACE_COLORS = [
 ];
 
 const OBJECT_COLORS = [
-  new THREE.Color("#f59e0b"), // recycling bin
-  new THREE.Color("#f43f5e"), // bench
-  new THREE.Color("#fb923c"), // trash bin
-  new THREE.Color("#34d399"), // pole
-  new THREE.Color("#22d3ee"), // bollard
-  new THREE.Color("#a78bfa"), // building entrance
-  new THREE.Color("#60a5fa"), // fence
-  new THREE.Color("#fb7185"), // planter
-  new THREE.Color("#c084fc"), // bicycle rack
-  new THREE.Color("#facc15"), // traffic sign
+  new THREE.Color("#f59e0b"),
+  new THREE.Color("#f43f5e"),
+  new THREE.Color("#fb923c"),
+  new THREE.Color("#34d399"),
+  new THREE.Color("#22d3ee"),
+  new THREE.Color("#a78bfa"),
+  new THREE.Color("#60a5fa"),
+  new THREE.Color("#fb7185"),
+  new THREE.Color("#c084fc"),
+  new THREE.Color("#facc15"),
 ];
 
 const SEASON_COLORS = {
@@ -112,13 +113,109 @@ const ICONS = {
 const refreshIcons = () => createIcons({ icons: ICONS });
 const assetUrl = (path) => `${BASE_URL}${path}`;
 
+/* ── Bilingual i18n State ──────────────────────────────── */
+
+function detectInitialLang() {
+  const params = new URLSearchParams(window.location.search);
+  const queryLang = params.get("lang");
+  if (queryLang === "zh" || queryLang === "en") return queryLang;
+  try {
+    const saved = window.localStorage.getItem("terravln_lang");
+    if (saved === "zh" || saved === "en") return saved;
+  } catch {
+    // ignore storage restrictions
+  }
+  return "en";
+}
+
+let currentLang = detectInitialLang();
+const langListeners = [];
+const t = () => TRANSLATIONS[currentLang];
+
+function resolveKey(obj, dotPath) {
+  return dotPath.split(".").reduce((acc, part) => (acc ? acc[part] : undefined), obj);
+}
+
+function applyStaticTranslations() {
+  const dict = t();
+  document.documentElement.lang = dict.htmlLang;
+  document.title = dict.pageTitle;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const val = resolveKey(dict, el.dataset.i18n);
+    if (typeof val === "string") el.textContent = val;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const val = resolveKey(dict, el.dataset.i18nHtml);
+    if (typeof val === "string") el.innerHTML = val;
+  });
+
+  dict.overview.modalities.forEach(([title, sub], i) => {
+    const titleEl = document.querySelector(`[data-mod-title="${i}"]`);
+    const subEl = document.querySelector(`[data-mod-sub="${i}"]`);
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = sub;
+  });
+
+  dict.overview.pipeline.forEach(([title, desc], i) => {
+    const titleEl = document.querySelector(`[data-pipe-title="${i}"]`);
+    const descEl = document.querySelector(`[data-pipe-desc="${i}"]`);
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.innerHTML = desc;
+  });
+
+  dict.episodes.facts.forEach((label, i) => {
+    const el = document.querySelector(`[data-ep-fact="${i}"]`);
+    if (el) el.textContent = label;
+  });
+
+  const schemaRowsEl = document.querySelector("#schema-rows");
+  if (schemaRowsEl) {
+    schemaRowsEl.innerHTML = dict.gallery.schemaRows
+      .map(
+        ([name, shape, desc]) =>
+          `<div class="schema-row"><code>${name}</code><strong>${shape}</strong><span>${desc}</span></div>`,
+      )
+      .join("");
+  }
+
+  const svgInv = document.querySelector("#svg-inverted-label");
+  const svgVeh = document.querySelector("#svg-vehicle-label");
+  if (svgInv) svgInv.textContent = dict.calibration.svgInverted;
+  if (svgVeh) svgVeh.textContent = dict.calibration.svgVehicle;
+
+  const incEl = document.querySelector("#scope-included-list");
+  const excEl = document.querySelector("#scope-excluded-list");
+  if (incEl) incEl.innerHTML = dict.calibration.includedList.map((s) => `<li>${s}</li>`).join("");
+  if (excEl) excEl.innerHTML = dict.calibration.excludedList.map((s) => `<li>${s}</li>`).join("");
+}
+
+function setLanguage(lang) {
+  const next = lang === "zh" ? "zh" : "en";
+  currentLang = next;
+  try {
+    window.localStorage.setItem("terravln_lang", next);
+  } catch {
+    // ignore
+  }
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("lang")) {
+    url.searchParams.set("lang", next);
+    window.history.replaceState({}, "", url.toString());
+  }
+  applyStaticTranslations();
+  renderSiteChrome(false);
+  langListeners.forEach((fn) => fn());
+  refreshIcons();
+}
+
 async function loadFloat32(path) {
   const response = await fetch(assetUrl(path));
   if (!response.ok) throw new Error(`Unable to load ${path}: ${response.status}`);
   return new Float32Array(await response.arrayBuffer());
 }
 
-async function copyText(text, button, defaultLabel = "Copy") {
+async function copyText(text, button, labelGetter) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -133,11 +230,12 @@ async function copyText(text, button, defaultLabel = "Copy") {
       area.remove();
     }
     button.classList.add("copied");
-    button.innerHTML = '<i data-lucide="check"></i><span>Copied</span>';
+    button.innerHTML = `<i data-lucide="check"></i><span>${t().gallery.copied}</span>`;
     refreshIcons();
     window.clearTimeout(button._copyTimer);
     button._copyTimer = window.setTimeout(() => {
       button.classList.remove("copied");
+      const defaultLabel = typeof labelGetter === "function" ? labelGetter() : labelGetter;
       button.innerHTML = `<i data-lucide="copy"></i><span>${defaultLabel}</span>`;
       refreshIcons();
     }, 1800);
@@ -146,8 +244,8 @@ async function copyText(text, button, defaultLabel = "Copy") {
   }
 }
 
-function sampleRamp(stops, t) {
-  const clamped = THREE.MathUtils.clamp(t, 0, 1);
+function sampleRamp(stops, val) {
+  const clamped = THREE.MathUtils.clamp(val, 0, 1);
   const scaled = clamped * (stops.length - 1);
   const idx = Math.min(stops.length - 2, Math.floor(scaled));
   const localT = scaled - idx;
@@ -254,11 +352,10 @@ function drawWaypoints(canvas, image, points, mode = "contain", activeIndex = -1
 }
 
 function rawToScene(raw, index) {
-  // Z-up vehicle/world frame (x, y, z) -> Three.js (-y, z, -x)
   return [-raw[index + 1], raw[index + 2], -raw[index]];
 }
 
-/* ── 3D Campus Stitched Atlas Viewer (Hero + Full Explorer) ── */
+/* ── 3D Campus Stitched Atlas Viewer ───────────────────── */
 
 function computeCampusColors(raw, mode) {
   const count = raw.length / 4;
@@ -290,8 +387,8 @@ function computeCampusColors(raw, mode) {
       colors[dst + 1] = Math.min(1, base.g * shade);
       colors[dst + 2] = Math.min(1, base.b * shade);
     } else {
-      const t = THREE.MathUtils.clamp((z - zMin) / span, 0, 1);
-      const [r, g, b] = sampleRamp(ELEV_STOPS, t);
+      const val = THREE.MathUtils.clamp((z - zMin) / span, 0, 1);
+      const [r, g, b] = sampleRamp(ELEV_STOPS, val);
       colors[dst] = r;
       colors[dst + 1] = g;
       colors[dst + 2] = b;
@@ -561,11 +658,11 @@ class CampusAtlasViewer {
     requestAnimationFrame(this.animate);
     if (!this.inView && !this.transition) return;
     if (this.transition) {
-      const t = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
-      const ease = 1 - Math.pow(1 - t, 3);
+      const ratio = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
+      const ease = 1 - Math.pow(1 - ratio, 3);
       this.camera.position.lerpVectors(this.transition.fromPos, this.transition.toPos, ease);
       this.controls.target.lerpVectors(this.transition.fromTarget, this.transition.toTarget, ease);
-      if (t >= 1) this.transition = null;
+      if (ratio >= 1) this.transition = null;
     }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
@@ -599,10 +696,10 @@ function computeLocalColors(raw, mode) {
       colors[dst + 1] = g;
       colors[dst + 2] = b;
     } else {
-      const t = THREE.MathUtils.clamp((raw[src + 2] - zMin) / zSpan, 0, 1);
-      colors[dst] = low.r + (high.r - low.r) * t;
-      colors[dst + 1] = low.g + (high.g - low.g) * t;
-      colors[dst + 2] = low.b + (high.b - low.b) * t;
+      const val = THREE.MathUtils.clamp((raw[src + 2] - zMin) / zSpan, 0, 1);
+      colors[dst] = low.r + (high.r - low.r) * val;
+      colors[dst + 1] = low.g + (high.g - low.g) * val;
+      colors[dst + 2] = low.b + (high.b - low.b) * val;
     }
   }
   return colors;
@@ -812,11 +909,11 @@ class LocalEpisodeViewer {
     requestAnimationFrame(this.animate);
     if (!this.inView && !this.transition) return;
     if (this.transition) {
-      const t = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
-      const ease = 1 - Math.pow(1 - t, 3);
+      const ratio = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
+      const ease = 1 - Math.pow(1 - ratio, 3);
       this.camera.position.lerpVectors(this.transition.fromPos, this.transition.toPos, ease);
       this.controls.target.lerpVectors(this.transition.fromTarget, this.transition.toTarget, ease);
-      if (t >= 1) this.transition = null;
+      if (ratio >= 1) this.transition = null;
     }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
@@ -834,47 +931,60 @@ function formatMetric(value, decimals, suffix = "") {
   );
 }
 
-function renderSiteChrome() {
-  const { project, links, stats, releaseRoadmap, bibtex } = SITE_CONFIG;
+let statsAnimatedOnce = false;
 
-  document.querySelector("#hero-badge").textContent = project.badge;
-  document.querySelector("#hero-subtitle").textContent = project.subtitle;
-  document.querySelector("#audit-footnote").textContent = project.auditNote;
+function renderSiteChrome(allowCountUp = true) {
+  const { project, links, stats, bibtex } = SITE_CONFIG;
+  const dict = t();
 
-  document.querySelector("#header-actions").innerHTML = `
+  // Top-right Header Actions + EN / 中文 language toggle
+  const headerActions = document.querySelector("#header-actions");
+  headerActions.innerHTML = `
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button type="button" data-lang="en" class="${currentLang === "en" ? "active" : ""}" aria-pressed="${currentLang === "en"}">EN</button>
+      <button type="button" data-lang="zh" class="${currentLang === "zh" ? "active" : ""}" aria-pressed="${currentLang === "zh"}">中文</button>
+    </div>
     <a class="nav-btn" href="${links.github.url}" target="_blank" rel="noopener noreferrer">
       <i data-lucide="github"></i>
-      <span>GitHub</span>
+      <span>${dict.nav.github}</span>
     </a>
     <a class="nav-btn primary" href="#atlas">
-      <span>3D Atlas</span>
+      <span>${dict.nav.atlasBtn}</span>
     </a>
   `;
+  headerActions.querySelectorAll("[data-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.lang !== currentLang) setLanguage(btn.dataset.lang);
+    });
+  });
 
-  const authorHtml = project.authors
-    .map((a) =>
-      a.url
-        ? `<a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.name}<sup>${a.affiliation || ""}</sup></a>`
-        : `<span>${a.name}<sup>${a.affiliation || ""}</sup></span>`,
-    )
-    .join(", ");
-  const affilHtml = project.affiliations.map((aff) => `<span>${aff.label}</span>`).join(" · ");
-  document.querySelector("#hero-authors").innerHTML = `<div>${authorHtml}</div><div class="hero-affiliation">${affilHtml}</div>`;
+  // Hero author / contributor
+  const primaryAuthor = project.authors[0];
+  document.querySelector("#hero-authors").innerHTML = `
+    <div><span>${dict.hero.authorsPrefix} </span><a href="${primaryAuthor.url}" target="_blank" rel="noopener noreferrer">${dict.hero.authorsLabel}</a></div>
+    <div class="hero-affiliation">${dict.hero.affiliation}</div>
+  `;
 
+  // Hero action pills
   const pillParts = [
-    '<a class="action-pill primary" href="#atlas"><i data-lucide="scan-line"></i><span>Explore 3D Atlas</span></a>',
-    `<a class="action-pill" href="${links.github.url}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i><span>GitHub</span><i data-lucide="arrow-up-right"></i></a>`,
-    '<a class="action-pill" href="#videos"><i data-lucide="play"></i><span>Driving Reels</span></a>',
-    '<a class="action-pill" href="#citation"><i data-lucide="file-code-2"></i><span>BibTeX</span></a>',
+    `<a class="action-pill primary" href="#atlas"><i data-lucide="scan-line"></i><span>${dict.hero.ctaAtlas}</span></a>`,
+    `<a class="action-pill" href="${links.github.url}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i><span>${dict.hero.ctaGithub}</span><i data-lucide="arrow-up-right"></i></a>`,
+    `<a class="action-pill" href="#videos"><i data-lucide="play"></i><span>${dict.hero.ctaVideos}</span></a>`,
+    `<a class="action-pill" href="#citation"><i data-lucide="file-code-2"></i><span>${dict.hero.ctaBibtex}</span></a>`,
   ];
-  [links.paper, links.code, links.dataset].forEach((item) => {
+  const upcomingItems = [
+    { ...links.paper, label: dict.hero.paper },
+    { ...links.code, label: dict.hero.toolkit },
+    { ...links.dataset, label: dict.hero.dataset },
+  ];
+  upcomingItems.forEach((item) => {
     if (item.url) {
       pillParts.push(
         `<a class="action-pill" href="${item.url}" target="_blank" rel="noopener noreferrer"><i data-lucide="${item.icon}"></i><span>${item.label}</span><i data-lucide="arrow-up-right"></i></a>`,
       );
     } else {
       pillParts.push(
-        `<span class="action-pill muted" aria-disabled="true"><i data-lucide="${item.icon}"></i><span>${item.label}</span><span class="pill-badge">${item.note}</span></span>`,
+        `<span class="action-pill muted" aria-disabled="true"><i data-lucide="${item.icon}"></i><span>${item.label}</span><span class="pill-badge">${dict.hero.soon}</span></span>`,
       );
     }
   });
@@ -887,18 +997,17 @@ function renderSiteChrome() {
       (item, idx) => `
       <div class="metric-cell">
         <strong id="metric-val-${idx}">${formatMetric(item.value, item.decimals, item.suffix)}</strong>
-        <span>${item.label}</span>
-        <small>${item.detail}</small>
+        <span>${dict.stats[idx].label}</span>
+        <small>${dict.stats[idx].detail}</small>
       </div>`,
     )
     .join("");
 
-  if (!REDUCED_MOTION) {
-    let animated = false;
+  if (allowCountUp && !statsAnimatedOnce && !REDUCED_MOTION) {
     const obs = new IntersectionObserver(
       (entries) => {
-        if (animated || !entries.some((e) => e.isIntersecting)) return;
-        animated = true;
+        if (statsAnimatedOnce || !entries.some((e) => e.isIntersecting)) return;
+        statsAnimatedOnce = true;
         obs.disconnect();
         const start = performance.now();
         const tick = (now) => {
@@ -918,7 +1027,7 @@ function renderSiteChrome() {
   }
 
   // Roadmap horizontal list
-  document.querySelector("#roadmap-grid").innerHTML = releaseRoadmap
+  document.querySelector("#roadmap-grid").innerHTML = dict.release.roadmap
     .map(
       (item) => `
       <article class="roadmap-row ${item.status === "live" ? "live" : ""}">
@@ -926,24 +1035,23 @@ function renderSiteChrome() {
         <h3>${item.title}</h3>
         <p>${item.description}</p>
         ${
-          item.actionUrl
-            ? `<a class="roadmap-link" href="${item.actionUrl}" target="_blank" rel="noopener noreferrer">${item.actionLabel}<i data-lucide="arrow-up-right"></i></a>`
+          item.actionLabel
+            ? `<a class="roadmap-link" href="${project.repoUrl}" target="_blank" rel="noopener noreferrer">${item.actionLabel}<i data-lucide="arrow-up-right"></i></a>`
             : "<span></span>"
         }
       </article>`,
     )
     .join("");
 
-  // BibTeX
+  // BibTeX text
   document.querySelector("#bibtex-code").textContent = bibtex;
-  const bibBtn = document.querySelector("#bibtex-copy");
-  bibBtn.addEventListener("click", () => copyText(bibtex, bibBtn, "Copy BibTeX"));
 
+  // Footer links
   document.querySelector("#footer-links").innerHTML = `
-    <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i>Repository</a>
-    <a href="${project.repoUrl}/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-    <a href="#stitched-map">Stitched Map</a>
-    <a href="#top">Top ↑</a>
+    <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i>${dict.footer.repo}</a>
+    <a href="${project.repoUrl}/issues" target="_blank" rel="noopener noreferrer">${dict.footer.issues}</a>
+    <a href="#stitched-map">${dict.footer.bigMap}</a>
+    <a href="#top">${dict.footer.top}</a>
   `;
 
   refreshIcons();
@@ -976,6 +1084,9 @@ function setupNavigation() {
     }),
   );
 
+  const bibBtn = document.querySelector("#bibtex-copy");
+  bibBtn.addEventListener("click", () => copyText(SITE_CONFIG.bibtex, bibBtn, () => t().release.copyBibtex));
+
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const spy = new IntersectionObserver(
     (entries) => {
@@ -998,8 +1109,15 @@ function setupHeroPOV(demoMeta) {
   let showWaypoints = true;
 
   image.src = assetUrl(primary.image);
-  document.querySelector("#hero-label").textContent = `Episode ${String(primary.episode).padStart(2, "0")} · 23 April 2026`;
   document.querySelector("#hero-instruction").textContent = primary.instruction;
+
+  const syncHeroText = () => {
+    document.querySelector("#hero-label").textContent = t().hero.heroLabel(primary.episode);
+    toggleBtn.innerHTML = showWaypoints
+      ? `<i data-lucide="eye"></i><span>${t().hero.waypointsOn}</span>`
+      : `<i data-lucide="eye-off"></i><span>${t().hero.waypointsOff}</span>`;
+    refreshIcons();
+  };
 
   const redraw = () => {
     canvas.classList.toggle("hidden", !showWaypoints);
@@ -1011,15 +1129,15 @@ function setupHeroPOV(demoMeta) {
   toggleBtn.addEventListener("click", () => {
     showWaypoints = !showWaypoints;
     toggleBtn.setAttribute("aria-pressed", String(showWaypoints));
-    toggleBtn.innerHTML = showWaypoints
-      ? '<i data-lucide="eye"></i><span>Waypoints</span>'
-      : '<i data-lucide="eye-off"></i><span>Hidden</span>';
-    refreshIcons();
+    syncHeroText();
     redraw();
   });
+
+  syncHeroText();
+  langListeners.push(syncHeroText);
 }
 
-/* ── Unified 28-Session 3D Campus Atlas (Hero + Section) ── */
+/* ── Unified 28-Session 3D Campus Atlas ────────────────── */
 
 async function setupCampus3D(terravln) {
   const atlas = terravln.campusAtlas;
@@ -1029,7 +1147,6 @@ async function setupCampus3D(terravln) {
     loadFloat32(atlas.pathsFile),
   ]);
 
-  // 1. Hero live 3D stitched campus canvas
   const heroViewer = new CampusAtlasViewer(
     document.querySelector("#hero-cloud-canvas"),
     pointRaw,
@@ -1062,7 +1179,6 @@ async function setupCampus3D(terravln) {
     });
   });
 
-  // 2. Full interactive 28-session Campus Atlas Explorer
   const atlasSection = document.querySelector("#atlas");
   const statusEl = document.querySelector("#campus-status");
   const explorer = new CampusAtlasViewer(
@@ -1087,50 +1203,60 @@ async function setupCampus3D(terravln) {
 
   const legendEl = document.querySelector("#atlas-legend");
   const readoutEl = document.querySelector("#atlas-readout");
+  let activeColorMode = "semantics";
+  let activeSeason = "all";
 
-  const renderLegend = (mode) => {
-    if (mode === "semantics") {
+  const renderLegend = () => {
+    const dict = t().atlas;
+    if (activeColorMode === "semantics") {
       legendEl.innerHTML =
         atlas.surfaceClasses
-          .map((c) => `<span class="legend-pill"><i style="background:${c.color}"></i>${c.name}</span>`)
+          .map((c, idx) => `<span class="legend-pill"><i style="background:${c.color}"></i>${dict.surfaceNames[idx]}</span>`)
           .join("") +
-        '<span class="legend-pill"><i style="background:#facc15"></i>10-Class 3D Landmarks</span>';
+        `<span class="legend-pill"><i style="background:#facc15"></i>${dict.landmarksLegend}</span>`;
     } else {
-      legendEl.innerHTML = `
-        <span class="legend-pill"><i style="background:#206a7c"></i>Low elevation</span>
-        <span class="legend-pill"><i style="background:#38c6d9"></i>Mid terrain</span>
-        <span class="legend-pill"><i style="background:#ebb844"></i>Buildings</span>
-        <span class="legend-pill"><i style="background:#ea5238"></i>High roofline</span>
-      `;
+      const cols = ["#206a7c", "#38c6d9", "#ebb844", "#ea5238"];
+      legendEl.innerHTML = dict.elevLegend
+        .map((label, idx) => `<span class="legend-pill"><i style="background:${cols[idx]}"></i>${label}</span>`)
+        .join("");
     }
   };
 
-  const updateReadout = (season) => {
-    const filtered = season === "all" ? atlas.sessions : atlas.sessions.filter((s) => s.season === season);
-    const km = filtered.reduce((sum, s) => sum + s.distanceM, 0) / 1000;
-    readoutEl.textContent =
-      `${atlas.sampledPointCount.toLocaleString()} shown / ${(atlas.fusedGeometryPoints / 1e6).toFixed(2)}M fused pts · ` +
-      `${filtered.length} sessions · ${km.toFixed(2)} km`;
+  const updateReadout = () => {
+    const filtered = activeSeason === "all" ? atlas.sessions : atlas.sessions.filter((s) => s.season === activeSeason);
+    const km = (filtered.reduce((sum, s) => sum + s.distanceM, 0) / 1000).toFixed(2);
+    readoutEl.textContent = t().atlas.readout(
+      atlas.sampledPointCount,
+      (atlas.fusedGeometryPoints / 1e6).toFixed(2),
+      filtered.length,
+      km,
+    );
   };
 
-  renderLegend("semantics");
-  updateReadout("all");
+  renderLegend();
+  updateReadout();
+  langListeners.push(() => {
+    renderLegend();
+    updateReadout();
+  });
 
   const colorTabs = document.querySelector("#atlas-color-tabs");
   colorTabs.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
+      activeColorMode = btn.dataset.mode;
       colorTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-      explorer.setColorMode(btn.dataset.mode);
-      renderLegend(btn.dataset.mode);
+      explorer.setColorMode(activeColorMode);
+      renderLegend();
     });
   });
 
   const seasonTabs = document.querySelector("#atlas-season-tabs");
   seasonTabs.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
+      activeSeason = btn.dataset.season;
       seasonTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-      explorer.setSeason(btn.dataset.season);
-      updateReadout(btn.dataset.season);
+      explorer.setSeason(activeSeason);
+      updateReadout();
     });
   });
 
@@ -1165,7 +1291,6 @@ async function setupCampus3D(terravln) {
   let rotating = explorer.controls.autoRotate;
   const syncMotion = () => {
     motionBtn.innerHTML = rotating ? '<i data-lucide="pause"></i>' : '<i data-lucide="play"></i>';
-    motionBtn.title = rotating ? "Pause rotation" : "Resume rotation";
     refreshIcons();
   };
   motionBtn.addEventListener("click", () => {
@@ -1223,18 +1348,28 @@ function setupStitchedMaps(terravln) {
   const lbCap = document.querySelector("#lightbox-caption");
   let activeMap = maps[0];
 
-  const selectMap = (item) => {
-    activeMap = item;
-    imgEl.src = assetUrl(item.image);
-    imgEl.alt = item.title;
-    headEl.textContent = item.title;
-    capEl.textContent = item.caption;
-    pillsEl.innerHTML = item.metrics.map((m) => `<span>${m}</span>`).join("");
+  const renderMapCopy = () => {
+    const loc = t().stitched.maps[activeMap.id];
+    imgEl.alt = loc.title;
+    headEl.textContent = loc.title;
+    capEl.textContent = loc.caption;
+    pillsEl.innerHTML = loc.metrics.map((m) => `<span>${m}</span>`).join("");
     tabsWrap.querySelectorAll("button").forEach((btn) => {
-      const on = btn.dataset.id === item.id;
+      const id = btn.dataset.id;
+      btn.textContent = t().stitched.maps[id].tab;
+      const on = id === activeMap.id;
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-selected", String(on));
     });
+    if (!lightbox.hidden) {
+      lbCap.textContent = `${loc.title} — ${loc.caption}`;
+    }
+  };
+
+  const selectMap = (item) => {
+    activeMap = item;
+    imgEl.src = assetUrl(item.image);
+    renderMapCopy();
   };
 
   tabsWrap.replaceChildren();
@@ -1243,17 +1378,18 @@ function setupStitchedMaps(terravln) {
     btn.type = "button";
     btn.role = "tab";
     btn.dataset.id = item.id;
-    btn.textContent = item.tab;
     btn.classList.toggle("active", idx === 0);
     btn.addEventListener("click", () => selectMap(item));
     tabsWrap.append(btn);
   });
   selectMap(maps[0]);
+  langListeners.push(renderMapCopy);
 
   const openLightbox = () => {
+    const loc = t().stitched.maps[activeMap.id];
     lbImg.src = assetUrl(activeMap.image);
-    lbImg.alt = activeMap.title;
-    lbCap.textContent = `${activeMap.title} — ${activeMap.caption}`;
+    lbImg.alt = loc.title;
+    lbCap.textContent = `${loc.title} — ${loc.caption}`;
     lightbox.hidden = false;
   };
   const closeLightbox = () => {
@@ -1282,22 +1418,35 @@ function setupVideos(terravln) {
   const tagsEl = document.querySelector("#video-meta-tags");
   const railEl = document.querySelector("#video-rail");
 
-  let activeId = videos[0].id;
+  let activeItem = videos[0];
   let userPaused = false;
 
+  const renderVideoText = () => {
+    const vDict = t().videos;
+    const loc = vDict.items[activeItem.id];
+    badgeEl.textContent = activeItem.kind === "rgbd" ? vDict.badgeRgbd : vDict.badgeRgb(loc.season);
+    titleEl.textContent = loc.title;
+    capEl.textContent = loc.caption;
+    tagsEl.innerHTML = [activeItem.session, loc.maneuver, `${activeItem.durationS.toFixed(1)} s`]
+      .map((tag) => `<span>${tag}</span>`)
+      .join("");
+
+    railEl.querySelectorAll("button").forEach((btn) => {
+      const id = btn.dataset.id;
+      const itemLoc = vDict.items[id];
+      btn.classList.toggle("active", id === activeItem.id);
+      btn.querySelector(".reel-kicker").textContent = `${itemLoc.season} · ${itemLoc.maneuver}`;
+      btn.querySelector(".reel-title").textContent = itemLoc.title;
+    });
+  };
+
   const selectVideo = (item, autoplay = true) => {
-    activeId = item.id;
+    activeItem = item;
     userPaused = false;
     videoEl.poster = assetUrl(item.poster);
     videoEl.src = assetUrl(item.video);
     videoEl.load();
-    badgeEl.textContent = item.kind === "rgbd" ? "Continuous RGB + Depth" : `Clean RGB · ${item.season}`;
-    titleEl.textContent = item.title;
-    capEl.textContent = item.caption;
-    tagsEl.innerHTML = [item.session, item.maneuver, `${item.durationS.toFixed(1)} s`]
-      .map((t) => `<span>${t}</span>`)
-      .join("");
-    railEl.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.id === item.id));
+    renderVideoText();
     if (autoplay && !REDUCED_MOTION) {
       videoEl.play().catch(() => {});
     }
@@ -1315,8 +1464,8 @@ function setupVideos(terravln) {
         <span class="reel-dur">${item.durationS.toFixed(1)}s</span>
       </div>
       <div class="reel-copy">
-        <span>${item.season} · ${item.maneuver}</span>
-        <strong>${item.title}</strong>
+        <span class="reel-kicker"></span>
+        <strong class="reel-title"></strong>
         <small>${item.session}</small>
       </div>
     `;
@@ -1331,7 +1480,6 @@ function setupVideos(terravln) {
     userPaused = false;
   });
 
-  // Autoplay gently when scrolled into viewport
   const obs = new IntersectionObserver(
     (entries) => {
       const visible = entries.some((e) => e.isIntersecting);
@@ -1347,6 +1495,7 @@ function setupVideos(terravln) {
   obs.observe(videoEl);
 
   selectVideo(videos[0], false);
+  langListeners.push(renderVideoText);
 }
 
 /* ── Synchronized 5 cm Dense Local Episodes ────────────── */
@@ -1389,6 +1538,19 @@ async function setupEpisodes(demoMeta) {
   image.addEventListener("load", redraw);
   new ResizeObserver(redraw).observe(canvas);
 
+  const syncEpisodeText = () => {
+    const ep = activeEpisode;
+    const ed = t().episodes;
+    document.querySelector("#episode-frame-badge").textContent = ed.frameBadge(ep.anchorFrame);
+    document.querySelector("#episode-label").textContent = ed.epLabel(ep.sessionLabel, ep.episode);
+    document.querySelector("#episode-path-count").textContent = ed.posesUnit(ep.pathCount);
+    document.querySelector("#episode-cloud-badge").textContent = ed.cloudBadge(ep.pointCount, ep.densePointCount);
+    toggleBtn.innerHTML = showWaypoints
+      ? `<i data-lucide="eye"></i><span>${t().hero.waypointsOn}</span>`
+      : `<i data-lucide="eye-off"></i><span>${t().hero.waypointsOff}</span>`;
+    refreshIcons();
+  };
+
   const renderChips = (episode) => {
     chipsWrap.replaceChildren();
     episode.waypoints.forEach(([u, v], idx) => {
@@ -1402,8 +1564,7 @@ async function setupEpisodes(demoMeta) {
         if (on && !showWaypoints) {
           showWaypoints = true;
           toggleBtn.setAttribute("aria-pressed", "true");
-          toggleBtn.innerHTML = '<i data-lucide="eye"></i><span>Waypoints</span>';
-          refreshIcons();
+          syncEpisodeText();
         }
         redraw();
       };
@@ -1424,17 +1585,12 @@ async function setupEpisodes(demoMeta) {
     viewer.setEpisode(ep.id, true);
     tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.value === ep.id));
     image.src = assetUrl(ep.image);
-    document.querySelector("#episode-frame-badge").textContent = `Current RGB · 640 × 480 · Anchor #${ep.anchorFrame}`;
-    document.querySelector("#episode-label").textContent =
-      `${ep.sessionLabel} · Episode ${String(ep.episode).padStart(2, "0")} · anchor base_link`;
     document.querySelector("#episode-instruction").textContent = ep.instruction;
     document.querySelector("#episode-distance").textContent = `${ep.distanceM.toFixed(1)} m`;
     document.querySelector("#episode-duration").textContent = `${ep.durationS.toFixed(1)} s`;
     document.querySelector("#episode-points").textContent = ep.densePointCount.toLocaleString();
-    document.querySelector("#episode-path-count").textContent = `${ep.pathCount} poses`;
-    document.querySelector("#episode-cloud-badge").textContent =
-      `${ep.pointCount.toLocaleString()} shown / ${ep.densePointCount.toLocaleString()} dense 5 cm voxels`;
     renderChips(ep);
+    syncEpisodeText();
   };
 
   tabs.replaceChildren();
@@ -1467,7 +1623,6 @@ async function setupEpisodes(demoMeta) {
     const next = viewer.colorMode === "elevation" ? "range" : "elevation";
     viewer.setColorMode(next);
     colorBtn.classList.toggle("active-tool", next === "range");
-    colorBtn.title = next === "range" ? "Coloring: Range (click for Elevation)" : "Coloring: Elevation (click for Range)";
   });
 
   document.querySelector("#episode-size-down").addEventListener("click", () => viewer.adjustPointSize(0.8));
@@ -1477,14 +1632,12 @@ async function setupEpisodes(demoMeta) {
   toggleBtn.addEventListener("click", () => {
     showWaypoints = !showWaypoints;
     toggleBtn.setAttribute("aria-pressed", String(showWaypoints));
-    toggleBtn.innerHTML = showWaypoints
-      ? '<i data-lucide="eye"></i><span>Waypoints</span>'
-      : '<i data-lucide="eye-off"></i><span>Hidden</span>';
-    refreshIcons();
+    syncEpisodeText();
     redraw();
   });
 
   selectByIndex(activeIndex);
+  langListeners.push(syncEpisodeText);
 }
 
 /* ── Multi-Season Gallery & Training Unit ──────────────── */
@@ -1509,7 +1662,6 @@ function setupGalleryAndSample(terravln, demoMeta) {
     overlay.setAttribute("aria-hidden", "true");
     const badge = document.createElement("span");
     badge.className = `maneuver-badge ${item.maneuver}`;
-    badge.textContent = item.maneuver;
     media.append(img, overlay, badge);
 
     const redraw = () => drawWaypoints(overlay, img, item.waypoints, "cover");
@@ -1527,7 +1679,7 @@ function setupGalleryAndSample(terravln, demoMeta) {
     `;
     card.append(media, body);
     grid.append(card);
-    return { card, redraw };
+    return { card, badge, maneuver: item.maneuver, redraw };
   });
 
   filterWrap.querySelectorAll("button").forEach((btn) => {
@@ -1542,7 +1694,6 @@ function setupGalleryAndSample(terravln, demoMeta) {
     });
   });
 
-  // 4-frame chronological training unit
   const strip = document.querySelector("#frame-strip");
   const playBtn = document.querySelector("#sample-play");
   const activeLabel = document.querySelector("#sample-active-label");
@@ -1554,7 +1705,6 @@ function setupGalleryAndSample(terravln, demoMeta) {
   strip.replaceChildren();
   const frameCards = demoMeta.primaryFrames.map((path, index) => {
     const isCurrent = index === frameCount - 1;
-    const stepTag = isCurrent ? "t0 · current" : `t-${frameCount - 1 - index}`;
     const figure = document.createElement("figure");
     figure.className = "frame-card";
     figure.tabIndex = 0;
@@ -1563,7 +1713,7 @@ function setupGalleryAndSample(terravln, demoMeta) {
     thumb.className = "frame-thumb";
     const image = document.createElement("img");
     image.src = assetUrl(path);
-    image.alt = `Chronological observation ${stepTag}`;
+    image.alt = `Chronological observation ${index + 1}`;
     thumb.append(image);
 
     if (isCurrent) {
@@ -1576,28 +1726,45 @@ function setupGalleryAndSample(terravln, demoMeta) {
     }
 
     const caption = document.createElement("figcaption");
-    caption.innerHTML = `<span>${stepTag}</span><span class="frame-pill">${isCurrent ? "5 waypoints" : `frame ${index + 1}/4`}</span>`;
+    caption.innerHTML = '<span class="frame-step-txt"></span><span class="frame-pill"></span>';
     figure.append(thumb, caption);
     figure.addEventListener("click", () => {
       stopPlayback();
       setActiveFrame(index);
     });
     strip.append(figure);
-    return { figure, stepTag };
+    return { figure, isCurrent, index };
   });
+
+  const syncGalleryAndFrames = () => {
+    const gd = t().gallery;
+    cards.forEach(({ badge, maneuver }) => {
+      badge.textContent = gd.maneuvers[maneuver] || maneuver;
+    });
+    frameCards.forEach(({ figure, isCurrent, index }) => {
+      const tag = isCurrent ? gd.frameCurrent : `t-${frameCount - 1 - index}`;
+      figure.querySelector(".frame-step-txt").textContent = tag;
+      figure.querySelector(".frame-pill").textContent = isCurrent ? gd.frameWaypointsPill : gd.frameOrderPill(index + 1);
+    });
+    const curTag = activeFrame === frameCount - 1 ? gd.frameCurrent : `t-${frameCount - 1 - activeFrame}`;
+    activeLabel.textContent = gd.inspecting(curTag);
+    playBtn.innerHTML = timer
+      ? `<i data-lucide="pause"></i><span>${gd.stepPause}</span>`
+      : `<i data-lucide="play"></i><span>${gd.stepPlay}</span>`;
+    refreshIcons();
+  };
 
   const setActiveFrame = (idx) => {
     activeFrame = idx;
     frameCards.forEach(({ figure }, i) => figure.classList.toggle("active", i === idx));
-    activeLabel.textContent = `Inspecting ${frameCards[idx].stepTag}`;
+    syncGalleryAndFrames();
   };
 
   const stopPlayback = () => {
     if (!timer) return;
     window.clearInterval(timer);
     timer = null;
-    playBtn.innerHTML = '<i data-lucide="play"></i><span>Step sequence</span>';
-    refreshIcons();
+    syncGalleryAndFrames();
   };
 
   playBtn.addEventListener("click", () => {
@@ -1606,14 +1773,16 @@ function setupGalleryAndSample(terravln, demoMeta) {
       return;
     }
     setActiveFrame(0);
-    playBtn.innerHTML = '<i data-lucide="pause"></i><span>Pause</span>';
-    refreshIcons();
     timer = window.setInterval(() => setActiveFrame((activeFrame + 1) % frameCount), 900);
+    syncGalleryAndFrames();
   });
+
   setActiveFrame(frameCount - 1);
+  langListeners.push(syncGalleryAndFrames);
 
   const sampleRecord = {
     dataset: "TerraVLN V0.1",
+    contributor: "Gaojing Zhang",
     session: primaryEp.sessionLabel,
     episode: primaryEp.episode,
     anchor_frame: primaryEp.anchorFrame,
@@ -1646,7 +1815,7 @@ function setupGalleryAndSample(terravln, demoMeta) {
   tabsWrap.querySelectorAll("button").forEach((btn) =>
     btn.addEventListener("click", () => renderInspector(btn.dataset.tab)),
   );
-  copyBtn.addEventListener("click", () => copyText(snippets[currentTab], copyBtn, "Copy"));
+  copyBtn.addEventListener("click", () => copyText(snippets[currentTab], copyBtn, () => t().gallery.copy));
   renderInspector("json");
 }
 
@@ -1658,17 +1827,23 @@ function setupCalibration(terravln, demoMeta) {
   const xyzFormatted = cf.sourceToChildXyzM.map((v) => v.toFixed(6)).join(", ");
   const rpyFormatted = cf.sourceToChildRpyDeg.map((v) => `${v.toFixed(1)}°`).join(", ");
 
-  const rows = [
-    ["Source sensor", cf.source],
-    ["Output vehicle frame", `${cf.output} (${cf.axes})`],
-    ["source_to_child_xyz", `[${xyzFormatted}] m`],
-    ["source_to_child_rpy", `[${rpyFormatted}]`],
-    ["Multi-session fusion", `${atlas.sessionCount} sessions · ${atlas.registrationEdges} edges · ${atlas.voxelSizeM} m voxels`],
-    ["Local episode cloud", cf.episodeCloud],
+  const values = [
+    cf.source,
+    `${cf.output} (${cf.axes})`,
+    `[${xyzFormatted}] m`,
+    `[${rpyFormatted}]`,
+    `${atlas.sessionCount} sessions · ${atlas.registrationEdges} edges · ${atlas.voxelSizeM} m voxels`,
+    cf.episodeCloud,
   ];
-  document.querySelector("#calib-specs").innerHTML = rows
-    .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
-    .join("");
+
+  const renderSpecs = () => {
+    const labels = t().calibration.specs;
+    document.querySelector("#calib-specs").innerHTML = labels
+      .map((label, i) => `<div><dt>${label}</dt><dd>${values[i]}</dd></div>`)
+      .join("");
+  };
+  renderSpecs();
+  langListeners.push(renderSpecs);
 
   const codeEl = document.querySelector("#quickstart-code");
   const tabsWrap = document.querySelector("#quickstart-tabs");
@@ -1687,15 +1862,17 @@ function setupCalibration(terravln, demoMeta) {
   tabsWrap.querySelectorAll("button").forEach((btn) =>
     btn.addEventListener("click", () => renderCmd(btn.dataset.cmd)),
   );
-  copyBtn.addEventListener("click", () => copyText(SITE_CONFIG.commands[currentCmd], copyBtn, "Copy"));
+  copyBtn.addEventListener("click", () => copyText(SITE_CONFIG.commands[currentCmd], copyBtn, () => t().gallery.copy));
   renderCmd("local");
 }
 
 /* ── Bootstrap ─────────────────────────────────────────── */
 
 async function main() {
-  renderSiteChrome();
+  applyStaticTranslations();
+  renderSiteChrome(true);
   setupNavigation();
+
   const [terravlnRes, demoRes] = await Promise.all([
     fetch(assetUrl("data/terravln.json")),
     fetch(assetUrl("data/demo.json")),
@@ -1718,6 +1895,6 @@ main().catch((error) => {
   console.error(error);
   document.documentElement.dataset.ready = "error";
   document.querySelectorAll(".viewer-status").forEach((el) => {
-    el.textContent = "Unable to load 3D preview assets.";
+    el.textContent = currentLang === "zh" ? "无法加载 3D 预览资产。" : "Unable to load 3D preview assets.";
   });
 });
