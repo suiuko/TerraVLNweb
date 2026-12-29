@@ -11,8 +11,8 @@
     "continuousObservations": 215053,
     "vlmWindows": 6000,
     "vlmTaskRows": 12000,
-    "fusedAtlasSessions": 25,
-    "fusedAtlasPoints": 23169034
+    "fusedAtlasSessions": 28,
+    "fusedAtlasPoints": 8665819
   },
   "campusAtlas": {
     "pointsFile": "data/campus-points.bin",
@@ -20,31 +20,27 @@
     "pathsFile": "data/campus-paths.bin",
     "sampledPointCount": 180000,
     "sampledObjectCount": 26000,
-    "fusedGeometryPoints": 23169034,
-    "fusedSemanticPoints": 23169034,
-    "fusedObjectPoints": 312834,
-    "sessionCount": 25,
-    "registrationEdges": 60,
+    "fusedGeometryPoints": 8665819,
+    "fusedSemanticPoints": 7092507,
+    "fusedObjectPoints": 205907,
+    "sessionCount": 28,
+    "registrationEdges": 1597,
     "voxelSizeM": 0.2,
-    "totalDistanceKm": 19.98,
-    "excludedSessions": [
-      "2026-04-17-19-47-34",
-      "2026-04-23-19-20-32-004",
-      "2026-05-06-20-07-15"
-    ],
-    "optimizationMode": "rigid_4dof_filtered",
+    "totalDistanceKm": 22.43,
+    "excludedSessions": [],
+    "optimizationMode": "submap_6dof_posegraph",
     "footprintM": [
-      674.0,
-      783.0
+      678.0,
+      778.0
     ],
     "dateSpan": "2025-11-25 to 2026-08-22",
     "bounds": {
       "center": [
-        -37.368,
-        1.387,
-        7.465
+        -28.51,
+        9.206,
+        11.066
       ],
-      "radius": 380.194
+      "radius": 402.533
     },
     "surfaceClasses": [
       {
@@ -76,52 +72,52 @@
       {
         "id": 0,
         "name": "recycling bin",
-        "count": 13674
+        "count": 11452
       },
       {
         "id": 1,
         "name": "bench",
-        "count": 44361
+        "count": 30362
       },
       {
         "id": 2,
         "name": "trash bin",
-        "count": 107142
+        "count": 68601
       },
       {
         "id": 3,
         "name": "pole",
-        "count": 40301
+        "count": 27421
       },
       {
         "id": 4,
         "name": "bollard",
-        "count": 30691
+        "count": 17516
       },
       {
         "id": 5,
         "name": "building entrance",
-        "count": 17696
+        "count": 11837
       },
       {
         "id": 6,
         "name": "fence",
-        "count": 23367
+        "count": 14398
       },
       {
         "id": 7,
         "name": "planter",
-        "count": 5465
+        "count": 3744
       },
       {
         "id": 8,
         "name": "bicycle rack",
-        "count": 6696
+        "count": 4856
       },
       {
         "id": 9,
         "name": "traffic sign",
-        "count": 23441
+        "count": 15720
       }
     ],
     "sessions": [
@@ -143,7 +139,7 @@
         "seasonLabel": "Nov 2025 \u2013 Jan 2026",
         "pathOffset": 180,
         "pathCount": 180,
-        "distanceM": 331.5
+        "distanceM": 331.4
       },
       {
         "id": "2026-01-14-15-16-36",
@@ -163,7 +159,7 @@
         "seasonLabel": "Nov 2025 \u2013 Jan 2026",
         "pathOffset": 540,
         "pathCount": 180,
-        "distanceM": 511.4
+        "distanceM": 511.3
       },
       {
         "id": "2026-01-14-15-39-56",
@@ -223,7 +219,7 @@
         "seasonLabel": "Apr 2026",
         "pathOffset": 1620,
         "pathCount": 180,
-        "distanceM": 637.6
+        "distanceM": 637.4
       },
       {
         "id": "2026-04-17-19-26-52",
@@ -233,7 +229,7 @@
         "seasonLabel": "Apr 2026",
         "pathOffset": 1800,
         "pathCount": 180,
-        "distanceM": 512.9
+        "distanceM": 512.8
       },
       {
         "id": "2026-04-17-19-37-05",
@@ -243,7 +239,17 @@
         "seasonLabel": "Apr 2026",
         "pathOffset": 1980,
         "pathCount": 180,
-        "distanceM": 587.2
+        "distanceM": 586.9
+      },
+      {
+        "id": "2026-04-17-19-47-34",
+        "date": "2026-04-17",
+        "time": "19:47:34",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 2160,
+        "pathCount": 180,
+        "distanceM": 551.6
       },
       {
         "id": "2026-04-21-20-09-23-001",
@@ -251,9 +257,9 @@
         "time": "20:09:23",
         "season": "spring",
         "seasonLabel": "Apr 2026",
-        "pathOffset": 2160,
+        "pathOffset": 2340,
         "pathCount": 180,
-        "distanceM": 1834.6
+        "distanceM": 1834.1
       },
       {
         "id": "2026-04-21-20-38-45-001",
@@ -261,9 +267,9 @@
         "time": "20:38:45",
         "season": "spring",
         "seasonLabel": "Apr 2026",
-        "pathOffset": 2340,
+        "pathOffset": 2520,
         "pathCount": 180,
-        "distanceM": 1638.6
+        "distanceM": 1638.9
       },
       {
         "id": "2026-04-23-18-49-19-002",
@@ -271,9 +277,9 @@
         "time": "18:49:19",
         "season": "spring",
         "seasonLabel": "Apr 2026",
-        "pathOffset": 2520,
+        "pathOffset": 2700,
         "pathCount": 180,
-        "distanceM": 361.6
+        "distanceM": 361.5
       },
       {
         "id": "2026-04-23-18-57-54-003",
@@ -281,9 +287,19 @@
         "time": "18:57:54",
         "season": "spring",
         "seasonLabel": "Apr 2026",
-        "pathOffset": 2700,
+        "pathOffset": 2880,
         "pathCount": 180,
         "distanceM": 365.4
+      },
+      {
+        "id": "2026-04-23-19-20-32-004",
+        "date": "2026-04-23",
+        "time": "19:20:32",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 3060,
+        "pathCount": 180,
+        "distanceM": 738.6
       },
       {
         "id": "2026-04-24-19-20-33-001",
@@ -291,9 +307,9 @@
         "time": "19:20:33",
         "season": "spring",
         "seasonLabel": "Apr 2026",
-        "pathOffset": 2880,
+        "pathOffset": 3240,
         "pathCount": 180,
-        "distanceM": 1727.1
+        "distanceM": 1726.8
       },
       {
         "id": "2026-05-06-19-55-31",
@@ -301,9 +317,19 @@
         "time": "19:55:31",
         "season": "late_spring",
         "seasonLabel": "May 2026",
-        "pathOffset": 3060,
+        "pathOffset": 3420,
         "pathCount": 180,
         "distanceM": 618.1
+      },
+      {
+        "id": "2026-05-06-20-07-15",
+        "date": "2026-05-06",
+        "time": "20:07:15",
+        "season": "late_spring",
+        "seasonLabel": "May 2026",
+        "pathOffset": 3600,
+        "pathCount": 180,
+        "distanceM": 1158.1
       },
       {
         "id": "2026-05-06-20-23-55",
@@ -311,9 +337,9 @@
         "time": "20:23:55",
         "season": "late_spring",
         "seasonLabel": "May 2026",
-        "pathOffset": 3240,
+        "pathOffset": 3780,
         "pathCount": 180,
-        "distanceM": 842.1
+        "distanceM": 841.9
       },
       {
         "id": "2026-08-18-19-08-12",
@@ -321,9 +347,9 @@
         "time": "19:08:12",
         "season": "summer",
         "seasonLabel": "Aug 2026",
-        "pathOffset": 3420,
+        "pathOffset": 3960,
         "pathCount": 180,
-        "distanceM": 679.6
+        "distanceM": 679.9
       },
       {
         "id": "2026-08-18-19-24-37",
@@ -331,9 +357,9 @@
         "time": "19:24:37",
         "season": "summer",
         "seasonLabel": "Aug 2026",
-        "pathOffset": 3600,
+        "pathOffset": 4140,
         "pathCount": 180,
-        "distanceM": 873.6
+        "distanceM": 873.9
       },
       {
         "id": "2026-08-22-16-25-19",
@@ -341,9 +367,9 @@
         "time": "16:25:19",
         "season": "summer",
         "seasonLabel": "Aug 2026",
-        "pathOffset": 3780,
+        "pathOffset": 4320,
         "pathCount": 180,
-        "distanceM": 869.9
+        "distanceM": 870.5
       },
       {
         "id": "2026-08-22-16-47-38",
@@ -351,9 +377,9 @@
         "time": "16:47:38",
         "season": "summer",
         "seasonLabel": "Aug 2026",
-        "pathOffset": 3960,
+        "pathOffset": 4500,
         "pathCount": 180,
-        "distanceM": 1075.9
+        "distanceM": 1076.1
       },
       {
         "id": "2026-08-22-17-15-17",
@@ -361,9 +387,9 @@
         "time": "17:15:17",
         "season": "summer",
         "seasonLabel": "Aug 2026",
-        "pathOffset": 4140,
+        "pathOffset": 4680,
         "pathCount": 180,
-        "distanceM": 995.6
+        "distanceM": 995.9
       },
       {
         "id": "2026-08-22-17-36-41",
@@ -371,9 +397,9 @@
         "time": "17:36:41",
         "season": "summer",
         "seasonLabel": "Aug 2026",
-        "pathOffset": 4320,
+        "pathOffset": 4860,
         "pathCount": 180,
-        "distanceM": 995.1
+        "distanceM": 995.3
       }
     ]
   },

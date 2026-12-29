@@ -12,7 +12,7 @@ Metrics on this showcase summarize the **audited on-disk corpus**: `36` reviewed
 
 This repository hosts the browser-ready interactive showcase deployed on GitHub Pages:
 
-- **Live 3D Stitched Campus Hero + 28-Session 3D Atlas (`component_000`)**: 180,000 rendered points sampled from 20.58M fused LiDAR points (65 verified registration edges), with Surface Semantics (`Traversable`, `Grass`, `Buildings`, `Structure`) vs. Elevation coloring, a toggleable 10-class 3D static object landmark layer (26,000 sampled / 254k fused points), and all 28 seasonal robot trajectories (`22.43 km`).
+- **Live 3D Stitched Campus Hero + 28-Session 3D Atlas (6-DoF Pose-Graph)**: 180,000 rendered points sampled from 8.67M de-ghosted 0.2 m fused LiDAR voxels (refined across 662 submap keyframes and 1,597 verified 6-DoF ICP loop closures to 3.1 cm median cross-session vertical alignment), with Surface Semantics (`Traversable`, `Grass`, `Buildings`, `Structure`) vs. Elevation coloring, a toggleable 10-class 3D static object landmark layer (26,000 sampled / 206k fused voxels), and all 28 seasonal robot trajectories (`22.43 km`).
 - **Stitched Campus Big Map**: Georeferenced 28-session satellite overlay, metric global top-down atlas, and navigation surface semantic top-down map with fullscreen lightbox inspection.
 - **Continuous Driving Reels & RGB-D Playback**: Synchronized H.264 RGB + Depth playback alongside 4 continuous multi-season outdoor driving clips.
 - **Synchronized 5 cm Local Episode Explorer**: 4 motion-compensated 5 cm voxel episodes (60,000 points each) with a 3D `base_link` triad, `Driver POV` / `3D Iso` / `Top BEV` camera presets, and interactive RGB pixel waypoint highlighting.

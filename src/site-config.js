@@ -58,8 +58,8 @@ export const SITE_CONFIG = {
   },
 
   stats: [
-    { value: 28, decimals: 0, suffix: "", label: "Fused sessions", detail: "Unified 3D campus atlas" },
-    { value: 20.6, decimals: 1, suffix: "M", label: "Stitched points", detail: "0.2 m voxel global cloud" },
+    { value: 28, decimals: 0, suffix: "", label: "Fused sessions", detail: "6-DoF pose-graph atlas" },
+    { value: 8.7, decimals: 1, suffix: "M", label: "Fused 3D voxels", detail: "0.2 m de-ghosted cloud" },
     { value: 36, decimals: 0, suffix: "", label: "Audited bags", detail: "1.73 TB verified on disk" },
     { value: 25.3, decimals: 1, suffix: " km", label: "Mapped routes", detail: "31 canonical Z-up runs" },
     { value: 1833, decimals: 0, suffix: "", label: "Episodes", detail: "215k continuous frames" },
