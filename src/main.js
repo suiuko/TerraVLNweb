@@ -361,19 +361,18 @@ function computeCampusColors(raw, mode) {
   const count = raw.length / 4;
   const colors = new Float32Array(count * 3);
   let zMin = -6;
-  let zMax = 24;
+  let zMax = 18;
   if (mode === "elevation") {
-    let minVal = Number.POSITIVE_INFINITY;
-    let maxVal = Number.NEGATIVE_INFINITY;
-    for (let i = 0; i < count; i += 1) {
-      const z = raw[i * 4 + 2];
-      if (z < minVal) minVal = z;
-      if (z > maxVal) maxVal = z;
+    const sampleStep = Math.max(1, Math.floor(count / 8000));
+    const zs = [];
+    for (let i = 0; i < count; i += sampleStep) {
+      zs.push(raw[i * 4 + 2]);
     }
-    zMin = Math.max(minVal, -10);
-    zMax = Math.min(maxVal, 26);
+    zs.sort((a, b) => a - b);
+    zMin = zs[Math.floor(zs.length * 0.02)] ?? -6;
+    zMax = zs[Math.floor(zs.length * 0.98)] ?? 18;
   }
-  const span = Math.max(0.1, zMax - zMin);
+  const span = Math.max(0.5, zMax - zMin);
 
   for (let i = 0; i < count; i += 1) {
     const src = i * 4;
@@ -1231,6 +1230,10 @@ async function setupCampus3D(terravln) {
       filtered.length,
       km,
     );
+    const allSeasonBtn = document.querySelector('#atlas-season-tabs button[data-season="all"]');
+    if (allSeasonBtn) {
+      allSeasonBtn.textContent = currentLang === "zh" ? `全部 ${atlas.sessionCount} 条` : `All ${atlas.sessionCount}`;
+    }
   };
 
   renderLegend();

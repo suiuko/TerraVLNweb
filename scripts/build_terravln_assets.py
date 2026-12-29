@@ -12,6 +12,7 @@ Exports:
 
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import subprocess
@@ -21,7 +22,8 @@ import numpy as np
 from PIL import Image
 
 
-GLOBAL_MAP_DIR = Path("/media/zgj/2T/VLNchuli/global_map")
+VLNCHULI_ROOT = Path("/media/zgj/2T/VLNchuli")
+GLOBAL_MAP_DIR = VLNCHULI_ROOT / "global_map"
 COMPONENT_DIR = GLOBAL_MAP_DIR / "component_000"
 MEDIAKIT_ROOT = Path(
     "/media/zgj/2T/CampusNav24_ICRA_MediaKit_20260907_v3_corrected/CampusNav24_ICRA_MediaKit_20260906"
@@ -132,24 +134,98 @@ def compute_bounds(xyz: np.ndarray) -> dict[str, object]:
     return {"center": [round(float(v), 3) for v in center], "radius": round(radius, 3)}
 
 
-def build_campus_pointcloud(data_dir: Path) -> dict[str, object]:
-    manifest = json.loads((GLOBAL_MAP_DIR / "manifest.json").read_text(encoding="utf-8"))
+def build_campus_pointcloud(
+    data_dir: Path,
+    global_map_dir: Path = GLOBAL_MAP_DIR,
+    exclude_sessions: set[str] | None = None,
+) -> dict[str, object]:
+    exclude_sessions = exclude_sessions or set()
+    component_dir = global_map_dir / "component_000"
+    manifest = json.loads((global_map_dir / "manifest.json").read_text(encoding="utf-8"))
     comp_meta = manifest["components"][0]
 
-    sem_npz = np.load(COMPONENT_DIR / "semantic_map.npz", allow_pickle=False)
-    sem_pts = np.asarray(sem_npz["semantic_points"], dtype=np.float32)
-    sem_ids = np.asarray(sem_npz["semantic_class_ids"], dtype=np.int16)
-    sem_names = [str(v) for v in sem_npz["class_names"]]
+    if exclude_sessions:
+        transforms = json.loads((global_map_dir / "session_transforms.json").read_text(encoding="utf-8"))
+        all_members = [str(m) for m in comp_meta["members"]]
+        kept_members = [m for m in all_members if m not in exclude_sessions]
 
-    obj_npz = np.load(COMPONENT_DIR / "instance_semantic_map.npz", allow_pickle=False)
-    obj_pts = np.asarray(obj_npz["semantic_points"], dtype=np.float32)
-    obj_ids = np.asarray(obj_npz["semantic_class_ids"], dtype=np.int16)
-    obj_names = [str(v) for v in obj_npz["class_names"]]
+        sem_pts_list, sem_ids_list = [], []
+        obj_pts_list, obj_ids_list = [], []
+        traj_pts_list, traj_offsets = [], [0]
+        sem_names: list[str] = []
+        obj_names: list[str] = []
 
-    traj_npz = np.load(COMPONENT_DIR / "trajectories.npz", allow_pickle=False)
-    session_names = [str(v) for v in traj_npz["session_names"]]
-    traj_offsets = np.asarray(traj_npz["offsets"], dtype=np.int64)
-    traj_pts = np.asarray(traj_npz["points"], dtype=np.float32)
+        for sname in kept_members:
+            T = np.asarray(transforms[sname]["T_global_local_session"], dtype=np.float64)
+            R, t = T[:3, :3], T[:3, 3]
+
+            nav_npz = np.load(
+                VLNCHULI_ROOT / "navigation_semantic_maps" / sname / "navigation_semantic_map.npz",
+                allow_pickle=False,
+            )
+            if not sem_names:
+                sem_names = [str(v) for v in nav_npz["class_names"]]
+            pts = np.asarray(nav_npz["points"], dtype=np.float64)
+            cids = np.asarray(nav_npz["class_ids"], dtype=np.int16)
+            sem_pts_list.append((pts @ R.T + t).astype(np.float32))
+            sem_ids_list.append(cids)
+
+            inst_npz = np.load(
+                VLNCHULI_ROOT / "static_instance_maps" / sname / "semantic_map.npz",
+                allow_pickle=False,
+            )
+            if not obj_names:
+                obj_names = [str(v) for v in inst_npz["class_names"]]
+            ipts = np.asarray(inst_npz["semantic_points"], dtype=np.float64)
+            icids = np.asarray(inst_npz["semantic_class_ids"], dtype=np.int16)
+            obj_pts_list.append((ipts @ R.T + t).astype(np.float32))
+            obj_ids_list.append(icids)
+
+            tr_npz = np.load(VLNCHULI_ROOT / "local_maps" / sname / "trajectory.npz", allow_pickle=False)
+            tpts = np.asarray(tr_npz["positions"], dtype=np.float64)
+            tpts_g = (tpts @ R.T + t).astype(np.float32)
+            traj_pts_list.append(tpts_g)
+            traj_offsets.append(traj_offsets[-1] + len(tpts_g))
+
+        sem_pts = np.concatenate(sem_pts_list, axis=0)
+        sem_ids = np.concatenate(sem_ids_list, axis=0)
+        obj_pts = np.concatenate(obj_pts_list, axis=0)
+        obj_ids = np.concatenate(obj_ids_list, axis=0)
+        session_names = kept_members
+        traj_offsets = np.asarray(traj_offsets, dtype=np.int64)
+        traj_pts = np.concatenate(traj_pts_list, axis=0)
+        # Count remaining registration edges cleanly
+        edges_csv = global_map_dir / "accepted_edges.csv"
+        kept_set = set(kept_members)
+        reg_edges = 0
+        if edges_csv.exists():
+            import csv
+
+            for row in csv.DictReader(edges_csv.open(encoding="utf-8")):
+                if row["left"] in kept_set and row["right"] in kept_set:
+                    reg_edges += 1
+        fused_geom_count = int(len(sem_pts))
+        fused_sem_count = int(len(sem_pts))
+        fused_obj_count = int(len(obj_pts))
+    else:
+        sem_npz = np.load(component_dir / "semantic_map.npz", allow_pickle=False)
+        sem_pts = np.asarray(sem_npz["semantic_points"], dtype=np.float32)
+        sem_ids = np.asarray(sem_npz["semantic_class_ids"], dtype=np.int16)
+        sem_names = [str(v) for v in sem_npz["class_names"]]
+
+        obj_npz = np.load(component_dir / "instance_semantic_map.npz", allow_pickle=False)
+        obj_pts = np.asarray(obj_npz["semantic_points"], dtype=np.float32)
+        obj_ids = np.asarray(obj_npz["semantic_class_ids"], dtype=np.int16)
+        obj_names = [str(v) for v in obj_npz["class_names"]]
+
+        traj_npz = np.load(component_dir / "trajectories.npz", allow_pickle=False)
+        session_names = [str(v) for v in traj_npz["session_names"]]
+        traj_offsets = np.asarray(traj_npz["offsets"], dtype=np.int64)
+        traj_pts = np.asarray(traj_npz["points"], dtype=np.float32)
+        reg_edges = int(comp_meta["registration_edges"])
+        fused_geom_count = int(comp_meta["points_after_fusion"])
+        fused_sem_count = int(comp_meta["semantic_fusion"]["semantic_points_after_merge"])
+        fused_obj_count = int(comp_meta["instance_semantic_fusion"]["semantic_points_after_merge"])
 
     # Center coordinates cleanly on the trajectory centroid XY & median ground Z
     origin_xy = (np.quantile(traj_pts[:, :2], 0.02, axis=0) + np.quantile(traj_pts[:, :2], 0.98, axis=0)) / 2.0
@@ -236,13 +312,15 @@ def build_campus_pointcloud(data_dir: Path) -> dict[str, object]:
         "pathsFile": "data/campus-paths.bin",
         "sampledPointCount": int(len(campus_cloud)),
         "sampledObjectCount": int(len(object_cloud)),
-        "fusedGeometryPoints": int(comp_meta["points_after_fusion"]),
-        "fusedSemanticPoints": int(comp_meta["semantic_fusion"]["semantic_points_after_merge"]),
-        "fusedObjectPoints": int(comp_meta["instance_semantic_fusion"]["semantic_points_after_merge"]),
-        "sessionCount": int(comp_meta["session_count"]),
-        "registrationEdges": int(comp_meta["registration_edges"]),
+        "fusedGeometryPoints": fused_geom_count,
+        "fusedSemanticPoints": fused_sem_count,
+        "fusedObjectPoints": fused_obj_count,
+        "sessionCount": int(len(session_names)),
+        "registrationEdges": reg_edges,
         "voxelSizeM": float(comp_meta["voxel_size_m"]),
         "totalDistanceKm": round(total_distance_m / 1000.0, 2),
+        "excludedSessions": sorted(exclude_sessions),
+        "optimizationMode": comp_meta.get("optimization_mode", "rigid_4dof_filtered" if exclude_sessions else "rigid_4dof"),
         "footprintM": [round(float(span_xyz[0]), 0), round(float(span_xyz[1]), 0)],
         "dateSpan": f"{session_names[0][:10]} to {session_names[-1][:10]}",
         "bounds": compute_bounds(campus_cloud[:, :3]),
@@ -414,13 +492,40 @@ def build_gallery(gallery_dir: Path) -> list[dict[str, object]]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--global-map-dir", type=Path, default=GLOBAL_MAP_DIR)
+    parser.add_argument("--exclude-sessions", type=str, default="")
+    parser.add_argument("--atlas-only", action="store_true")
+    parser.add_argument("--update-topdown-maps", action="store_true")
+    args = parser.parse_args()
+
+    exclude_set = {s.strip() for s in args.exclude_sessions.split(",") if s.strip()}
     data_dir = OUTPUT_ROOT / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
+    out_json = data_dir / "terravln.json"
+    existing = json.loads(out_json.read_text(encoding="utf-8")) if out_json.exists() else {}
 
-    campus_atlas = build_campus_pointcloud(data_dir)
-    stitched_maps = build_stitched_maps(OUTPUT_ROOT / "assets/maps")
-    videos = build_videos(OUTPUT_ROOT / "assets/videos")
-    gallery = build_gallery(OUTPUT_ROOT / "assets/gallery")
+    campus_atlas = build_campus_pointcloud(
+        data_dir, global_map_dir=args.global_map_dir, exclude_sessions=exclude_set
+    )
+    if args.atlas_only and existing:
+        stitched_maps = existing["stitchedMaps"]
+        videos = existing["videos"]
+        gallery = existing["gallery"]
+        if args.update_topdown_maps:
+            comp_dir = args.global_map_dir / "component_000"
+            if (comp_dir / "topdown.png").exists():
+                im = Image.open(comp_dir / "topdown.png").convert("RGB")
+                im.thumbnail((1500, 1750), Image.Resampling.LANCZOS)
+                im.save(OUTPUT_ROOT / "assets/maps/campus-topdown.jpg", quality=88, optimize=True)
+            if (comp_dir / "semantics_topdown.png").exists():
+                im = Image.open(comp_dir / "semantics_topdown.png").convert("RGB")
+                im.thumbnail((1500, 1500), Image.Resampling.LANCZOS)
+                im.save(OUTPUT_ROOT / "assets/maps/campus-semantics-topdown.jpg", quality=88, optimize=True)
+    else:
+        stitched_maps = build_stitched_maps(OUTPUT_ROOT / "assets/maps")
+        videos = build_videos(OUTPUT_ROOT / "assets/videos")
+        gallery = build_gallery(OUTPUT_ROOT / "assets/gallery")
 
     payload = {
         "version": "V0.1",
@@ -444,7 +549,6 @@ def main() -> int:
         "gallery": gallery,
     }
 
-    out_json = data_dir / "terravln.json"
     out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
     print("Wrote", out_json)
     return 0
