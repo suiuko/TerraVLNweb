@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
     subtitle:
       "Multi-season real-world outdoor navigation unifying calibrated 3D LiDAR maps, continuous RGB-D traversal, and language-grounded waypoint supervision.",
     auditNote:
-      "Metrics below summarize the audited on-disk subset (36 reviewed ROS bags, Nov 2025 – Aug 2026); an additional unreviewed batch of raw captures is currently undergoing curation.",
+      "Metrics summarize the audited on-disk corpus (36 reviewed ROS bags, Nov 2025 – Aug 2026), with an additional batch of unreviewed captures slated for future updates.",
     repoUrl: "https://github.com/suiuko/TerraVLNweb",
     pagesUrl: "https://suiuko.github.io/TerraVLNweb/",
     authors: [

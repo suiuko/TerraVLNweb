@@ -185,9 +185,9 @@ function applyStaticTranslations() {
   if (svgVeh) svgVeh.textContent = dict.calibration.svgVehicle;
 
   const incEl = document.querySelector("#scope-included-list");
-  const excEl = document.querySelector("#scope-excluded-list");
+  const corpusEl = document.querySelector("#scope-corpus-list");
   if (incEl) incEl.innerHTML = dict.calibration.includedList.map((s) => `<li>${s}</li>`).join("");
-  if (excEl) excEl.innerHTML = dict.calibration.excludedList.map((s) => `<li>${s}</li>`).join("");
+  if (corpusEl) corpusEl.innerHTML = dict.calibration.corpusList.map((s) => `<li>${s}</li>`).join("");
 }
 
 function setLanguage(lang) {

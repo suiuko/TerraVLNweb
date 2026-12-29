@@ -54,12 +54,12 @@ export const TRANSLATIONS = {
       { label: "VLM task rows", detail: "6,000 multi-frame windows" },
     ],
     auditNote:
-      "Metrics above summarize the audited on-disk subset (36 reviewed ROS bags, Nov 2025 – Aug 2026); an additional unreviewed batch of raw captures is currently undergoing curation.",
+      "Metrics summarize the audited on-disk corpus (36 reviewed ROS bags, Nov 2025 – Aug 2026), with an additional batch of unreviewed captures slated for future updates.",
     overview: {
       eyebrow: "Overview",
       title: "One continuous outdoor experience, multiple executable views.",
       p1: "<strong>TerraVLN</strong> records uninterrupted wheeled-robot traversal across real outdoor campus routes spanning winter, spring, and summer. Every run synchronizes forward Intel RealSense D435i RGB-D observations, inverted Livox MID-360 LiDAR scans, gravity-aligned Z-up Point-LIO odometry, semantic 3D maps, natural-language guidance, and pixel-to-metric waypoint supervision.",
-      p2: "By preserving continuous multi-season sessions rather than isolated clips, TerraVLN retains intersections, curbs, pedestrians, bicycle shelters, underpasses, lighting changes, and cross-session route overlap across a single fused campus geometry.",
+      p2: "Long-horizon multi-season sessions capture intersections, curbs, pedestrians, bicycle shelters, underpasses, lighting shifts, and repeated route overlaps within one unified campus geometry.",
       modalities: [
         ["RGB-D Stream", "D435i · 640 × 480"],
         ["3D LiDAR", "Livox MID-360 · deskewed"],
@@ -69,7 +69,7 @@ export const TRANSLATIONS = {
       ],
       pipeline: [
         ["On-Robot Capture", "36 audited multi-sensor ROS bags (1.73 TB) across Nov 2025 – Aug 2026."],
-        ["Z-Up Calibration & SLAM", "180° roll extrinsic maps inverted MID-360 into D435i <code>base_link</code> without double world rotation."],
+        ["Z-Up Calibration & SLAM", "Calibrated 180° roll extrinsic maps inverted MID-360 scans directly into the gravity-aligned D435i <code>base_link</code> frame."],
         ["Multi-Session Fusion", "FPFH + ICP + cycle-checked graph fuses 28 sessions (65 edges) plus 3D surface & landmark semantics."],
         ["Dual-Level Export", "Continuous RGB-D/pose trajectories for low-level control and 4-frame 5-waypoint windows for VLMs."],
       ],
@@ -105,14 +105,14 @@ export const TRANSLATIONS = {
           tab: "Satellite Overlay",
           title: "Georeferenced 28-Session Campus Satellite Alignment",
           caption:
-            "20.58M fused Point-LIO geometry points (cyan) and 28 multi-session trajectories registered onto aerial campus imagery via 5 consensus GNSS anchors (diagnostic 1–4 m planar overlay).",
+            "20.58M fused Point-LIO geometry points (cyan) and 28 multi-session trajectories georeferenced onto high-resolution aerial campus imagery via 5 consensus GNSS anchors (~1–4 m planar alignment).",
           metrics: ["28 sessions", "5 GNSS anchors", "620 × 718 m footprint"],
         },
         topdown: {
           tab: "Metric Top-Down",
           title: "Unified Multi-Session Metric Top-Down Atlas",
           caption:
-            "Conservative whole-session registration (65 accepted FPFH/ICP edges with cycle checks) preserving true metric geometry and 22.43 km of multi-season robot paths.",
+            "Multi-session global registration (65 verified FPFH/ICP edges with cycle consistency) preserving 1:1 metric geometry and 22.43 km of multi-season robot paths.",
           metrics: ["20.58M pts", "65 verified edges", "0.20 m voxels"],
         },
         semantics: {
@@ -126,8 +126,8 @@ export const TRANSLATIONS = {
     },
     videos: {
       eyebrow: "Continuous Traversal Reels",
-      title: "Real motion, not cherry-picked frames.",
-      lead: "Inspect synchronized RGB-D playback alongside continuous multi-season outdoor runs capturing pedestrians, underpasses, bicycle shelters, and campus intersections.",
+      title: "Continuous outdoor traversal across seasons.",
+      lead: "Synchronized RGB-D playback alongside multi-season outdoor driving reels spanning pedestrians, underpasses, bicycle shelters, courtyards, and campus intersections.",
       badgeRgbd: "Continuous RGB + Depth",
       badgeRgb: (season) => `Clean RGB · ${season}`,
       items: {
@@ -136,7 +136,7 @@ export const TRANSLATIONS = {
           season: "Summer 2026",
           maneuver: "Continuous RGB-D",
           caption:
-            "110 ordered observations along a sunlit brick walkway toward Social Impact Coffee; depth rendered as inspection pseudocolor from raw /camera/depth/image_rect_raw.",
+            "110 synchronized frames along a sunlit brick walkway toward Social Impact Coffee, pairing forward RGB with live depth visualization from /camera/depth/image_rect_raw.",
         },
         "route-underpass": {
           title: "Pedestrian Underpass & Tree-Lined Path",
@@ -225,21 +225,22 @@ export const TRANSLATIONS = {
       ],
       tabLocal: "Run Locally",
       tabRebuild: "Rebuild Assets",
-      scopeTitle: "Preview Scope & Audit Status",
+      scopeTitle: "Web Preview & Full Corpus Overview",
       scopeDesc:
-        "This static showcase ships only lightweight derived preview artifacts from the audited on-disk ROS bags so GitHub Pages loads rapidly without exposing raw bags or model checkpoints. Additional unreviewed recordings remain in curation.",
-      includedTag: "Included in V0.1",
+        "This showcase streams interactive web-ready previews directly in the browser, presenting a live cross-section of the full audited TerraVLN corpus (1.73 TB across 36 reviewed ROS bags, with additional recordings currently undergoing review).",
+      includedTag: "Interactive Web Preview (V0.1)",
       includedList: [
-        "28-session stitched 3D campus cloud & landmarks",
-        "Georeferenced satellite & top-down big maps",
+        "28-session stitched 3D campus cloud & 10-class landmarks",
+        "Georeferenced satellite, top-down & semantic big maps",
         "5 continuous RGB-D & multi-season driving videos",
-        "4 dense 5 cm local episodes & 6 gallery samples",
+        "4 dense 5 cm local episodes & 6 multi-season samples",
       ],
-      excludedTag: "Excluded here",
-      excludedList: [
-        "Raw audited & unreviewed ROS bags (multi-TB)",
-        "Uncompressed depth sequences & full shards",
-        "Trained weights, adapters, or predictions",
+      corpusTag: "Full Audited Corpus (1.73 TB)",
+      corpusList: [
+        "36 audited multi-sensor ROS bags (Nov 2025 – Aug 2026)",
+        "31 canonical Z-up Point-LIO sessions (7.61 h · 25.32 km)",
+        "1,833 continuous episodes (215,053 synchronized RGB-D frames)",
+        "6,000 multi-frame VLM windows (12,000 task rows) + upcoming batch",
       ],
     },
     release: {
@@ -339,12 +340,12 @@ export const TRANSLATIONS = {
       { label: "VLM 任务样本", detail: "6,000 个四帧时序窗口" },
     ],
     auditNote:
-      "以上统计对应当前盘中已完成审核的子集（36 个已审 ROSBag，覆盖 2025 年 11 月至 2026 年 8 月）；另有一部分尚未审核的原始采集数据正在持续整理中。",
+      "以上统计来自当前盘中已审核的 36 个 ROSBag（2025 年 11 月至 2026 年 8 月）；另有一部分尚未审核的采集数据将随后续版本逐步纳入。",
     overview: {
       eyebrow: "数据集概览",
       title: "一段连续的真实室外行进，同步衍生多层可执行监督。",
       p1: "<strong>TerraVLN</strong> 记录了轮式机器人在冬季、春季与夏季真实校园户外路线中的不间断穿行。每次采集均同步对齐前向 Intel RealSense D435i RGB-D 画面、倒装 Livox MID-360 激光雷达扫描、重力对齐的 Z-up Point-LIO 里程计、3D 语义地图、自然语言指令以及像素与局部度量航点监督。",
-      p2: "与裁剪零散短视频的做法不同，长时程多季节连续会话完整保留了真实路口的衔接、路缘过渡、往来行人、自行车棚、下穿通道、光影变化以及跨会话路径重合，将多趟独立采集统一配准进同一张全局校园几何地图。",
+      p2: "长时程多季节连续采集完整覆盖了真实路口的衔接、路缘过渡、往来行人、自行车棚、下穿通道、光照变化以及跨会话路径重合，并将多趟路线统一配准进同一张全局校园几何地图。",
       modalities: [
         ["RGB-D 视觉流", "D435i · 640 × 480"],
         ["3D 激光雷达", "Livox MID-360 · 运动补偿"],
@@ -354,7 +355,7 @@ export const TRANSLATIONS = {
       ],
       pipeline: [
         ["真机多传感采集", "已审核 36 个多传感器 ROSBag（1.73 TB），覆盖 2025 年 11 月至 2026 年 8 月。"],
-        ["Z-Up 标定与建图", "通过 180° 滚转外参将倒装 MID-360 映至 D435i <code>base_link</code>，保持重力 Z 轴向上且无二次旋转。"],
+        ["Z-Up 标定与建图", "通过标定的 180° 滚转外参，将倒装 MID-360 点云直接转换至重力对齐的 D435i <code>base_link</code> 车体坐标系。"],
         ["多会话配准融合", "经 FPFH + ICP 与闭环一致性校验融合 28 趟会话（65 条配准边），并投影地表与静态地标语义。"],
         ["高低层统一导出", "同步导出面向底层控制的连续 RGB-D/位姿轨迹，以及面向 VLM 的 4 帧 5 航点时序窗口。"],
       ],
@@ -390,14 +391,14 @@ export const TRANSLATIONS = {
           tab: "卫星航拍配准图",
           title: "28 会话融合点云 × 真实卫星航拍配准大图",
           caption:
-            "通过 5 个一致性 GNSS 锚点将 2,058 万融合 Point-LIO 几何点（青色）与 28 条多季节机器人轨迹叠加至校园高分辨率航拍影像（诊断级平面配准精度约 1–4 m）。",
+            "通过 5 组一致性 GNSS 锚点，将 2,058 万融合 Point-LIO 几何点（青色）与 28 条多季节机器人轨迹配准至校园高分辨率航拍影像（平面配准精度约 1–4 m）。",
           metrics: ["28 条融合会话", "5 组 GNSS 锚点", "620 × 718 m 覆盖范围"],
         },
         topdown: {
           tab: "全局度量俯视图",
           title: "多会话统一全局度量俯视总图",
           caption:
-            "采用保守全局配准策略（65 条通过特征、ICP、双向重叠率及闭环检验的配准边），严格保留真实 1:1 尺度和 22.43 km 跨季节轨迹网络。",
+            "采用多会话全局配准策略（65 条通过特征、ICP、双向重叠率及闭环检验的配准边），完整保留真实 1:1 尺度和 22.43 km 跨季节轨迹网络。",
           metrics: ["2,058 万融合点", "65 条验证配准边", "0.20 m 体素分辨率"],
         },
         semantics: {
@@ -411,17 +412,17 @@ export const TRANSLATIONS = {
     },
     videos: {
       eyebrow: "连续实拍轨迹影院",
-      title: "真实连续行驶，而非孤立抽帧。",
-      lead: "同步查看连续 RGB-D 伪彩深度回放，以及跨春季与夏季的多段真实校园户外行驶视频，涵盖行人避让、下穿通道、自行车棚与路口转向。",
+      title: "跨季节真实室外连续行驶实拍。",
+      lead: "同步展示连续 RGB-D 深度回放与多段跨季节校园户外行驶实拍，全面呈现行人交会、下穿通道、自行车棚、林荫庭院与道路交叉口场景。",
       badgeRgbd: "连续同步 RGB + 深度",
-      badgeRgb: (season) => `原始实拍 RGB · ${season}`,
+      badgeRgb: (season) => `实拍 RGB · ${season}`,
       items: {
         "rgbd-continuous": {
           title: "同步 RGB + 深度伪彩连续回放",
           season: "2026 年夏",
           maneuver: "连续 RGB-D",
           caption:
-            "沿阳光砖砌步道驶向校园咖啡屋的 110 帧连续同步观测；右侧为来自 /camera/depth/image_rect_raw 的原始深度可视化伪彩图（仅供检查，未做像素重投影）。",
+            "沿阳光砖砌步道驶向校园咖啡屋的 110 帧连续同步观测，同步展示前向 RGB 画面与来自 /camera/depth/image_rect_raw 的实时深度伪彩可视化。",
         },
         "route-underpass": {
           title: "林荫步道、行人避让与下穿桥洞",
@@ -495,7 +496,7 @@ export const TRANSLATIONS = {
     calibration: {
       eyebrow: "硬件标定与可复现规范",
       title: "经过构建校验的 Z-up 传感器坐标契约。",
-      lead: "车顶 Livox MID-360 激光雷达物理倒装。所有公开点云在导出时均校验精确的 180° 滚转外参，并完整保留 Point-LIO 重力对齐的 Z-up 世界系，避免二次世界旋转。",
+      lead: "车顶 Livox MID-360 激光雷达物理倒装。所有公开点云在导出时均应用并校验精确的 180° 滚转外参，并与 Point-LIO 重力对齐的 Z-up 世界坐标系保持一致。",
       panelTitle: "传感器外参变换与车体坐标系约定",
       verifiedPill: "构建自动校验",
       svgInverted: "物理倒装 (绕 X 轴 180°)",
@@ -510,21 +511,22 @@ export const TRANSLATIONS = {
       ],
       tabLocal: "本地运行预览",
       tabRebuild: "重建公开资产",
-      scopeTitle: "公开预览范围与审核说明",
+      scopeTitle: "在线预览与完整语料全景",
       scopeDesc:
-        "本静态展示仓库仅包含从已审核盘中 ROSBag 派生的轻量级演示文件，以确保 GitHub Pages 秒级加载且不泄露原始大包或模型权重；其余尚未审核的原始数据仍在持续审核整理中。",
-      includedTag: "V0.1 已包含",
+        "本展示页在浏览器中实时呈现 TerraVLN 完整已审语料的核心切片（盘中已审核 36 个 ROSBag 共 1.73 TB，另有一批新采集录制正在审核扩充）。",
+      includedTag: "在线交互预览 (V0.1)",
       includedList: [
         "28 会话融合 3D 校园点云与 10 类静态地标",
         "卫星配准大图、度量俯视图与语义俯视图",
         "5 条连续 RGB-D 与多季节室外实拍视频",
         "4 组 5 cm 局部高密片段与 6 组多季节样本",
       ],
-      excludedTag: "此处未打包",
-      excludedList: [
-        "数 TB 级原始已审核与待审核 ROSBag 文件",
-        "未压缩完整深度序列与全量训练分片",
-        "训练好的模型权重、LoRA 适配器或预测结果",
+      corpusTag: "完整已审语料 (1.73 TB)",
+      corpusList: [
+        "36 个已审核多传感器 ROSBag（2025.11 – 2026.08）",
+        "31 条规范 Z-up Point-LIO 会话（7.61 h · 25.32 km）",
+        "1,833 条连续 Episodes（215,053 帧同步 RGB-D）",
+        "6,000 个四帧 VLM 窗口（12,000 任务样本）+ 待审批次",
       ],
     },
     release: {

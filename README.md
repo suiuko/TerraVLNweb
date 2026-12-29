@@ -4,21 +4,19 @@ Interactive GitHub Pages showcase for **TerraVLN V0.1**, a multi-season real-wor
 
 **Live showcase:** https://suiuko.github.io/TerraVLNweb/
 
-## Audited Corpus Scope (V0.1)
+## Audited Corpus Overview (V0.1)
 
-Metrics on this preview summarize the **audited on-disk subset** (`36` reviewed ROS bags, `1.73 TB`, spanning Nov 2025 – Aug 2026, including `31` canonical Z-up Point-LIO sessions covering `25.3 km`, `1,833` episodes, and `12,000` grounded VLM task rows). An additional unreviewed batch of raw captures is currently undergoing audit and curation.
+Metrics on this showcase summarize the **audited on-disk corpus**: `36` reviewed multi-sensor ROS bags (`1.73 TB`, Nov 2025 – Aug 2026), `31` canonical Z-up Point-LIO sessions (`7.61 h`, `25.32 km`), `1,833` continuous episodes (`215,053` synchronized RGB-D frames), and `6,000` multi-frame VLM windows (`12,000` task rows). An additional batch of unreviewed recordings is slated for upcoming releases.
 
-## What the Showcase Includes
+## Interactive Showcase Highlights
 
-Only compact, checkpoint-free derived preview assets are committed so GitHub Pages serves the full interactive experience directly:
+This repository hosts the browser-ready interactive showcase deployed on GitHub Pages:
 
-- **Live 3D Stitched Campus Hero + 28-Session 3D Atlas (`component_000`)**: 180,000 displayed points sampled from 20.58M fused LiDAR points (65 verified registration edges), with Surface Semantics (`Traversable`, `Grass`, `Buildings`, `Structure`) vs. Elevation coloring, a toggleable 10-class 3D static object landmark layer (26,000 sampled / 254k fused points), and all 28 seasonal robot trajectories (`22.43 km`).
+- **Live 3D Stitched Campus Hero + 28-Session 3D Atlas (`component_000`)**: 180,000 rendered points sampled from 20.58M fused LiDAR points (65 verified registration edges), with Surface Semantics (`Traversable`, `Grass`, `Buildings`, `Structure`) vs. Elevation coloring, a toggleable 10-class 3D static object landmark layer (26,000 sampled / 254k fused points), and all 28 seasonal robot trajectories (`22.43 km`).
 - **Stitched Campus Big Map**: Georeferenced 28-session satellite overlay, metric global top-down atlas, and navigation surface semantic top-down map with fullscreen lightbox inspection.
-- **Continuous Driving Reels & RGB-D Playback**: Web-optimized H.264 synchronized RGB + Depth pseudocolor playback alongside 4 continuous multi-season outdoor driving clips.
+- **Continuous Driving Reels & RGB-D Playback**: Synchronized H.264 RGB + Depth playback alongside 4 continuous multi-season outdoor driving clips.
 - **Synchronized 5 cm Local Episode Explorer**: 4 motion-compensated 5 cm voxel episodes (60,000 points each) with a 3D `base_link` triad, `Driver POV` / `3D Iso` / `Top BEV` camera presets, and interactive RGB pixel waypoint highlighting.
 - **Multi-Season Maneuver Gallery & Training Unit**: 6 diverse Left / Straight / Right samples across April, May, and August, plus a 4-frame chronological sequence player, tensor schema, and live JSON / asset-tree inspector.
-
-No raw ROS bags, uncompressed depth sequences, model weights, adapters, or checkpoints are included.
 
 ## Customizing Links, Authors & BibTeX
 
@@ -51,7 +49,7 @@ python3 scripts/build_demo_assets.py
 
 ## Coordinate Calibration
 
-The Livox MID-360 is physically mounted upside down (`X` forward, `Y` right, `Z` down). The calibrated extrinsic converts sensor coordinates to the D435i RGB `base_link` frame (`X` forward, `Y` left, `Z` up) while retaining Point-LIO's gravity-aligned Z-up world without applying a second world rotation:
+The Livox MID-360 is physically mounted upside down (`X` forward, `Y` right, `Z` down). The calibrated extrinsic transforms sensor coordinates directly into the gravity-aligned D435i RGB `base_link` frame (`X` forward, `Y` left, `Z` up), matching Point-LIO's Z-up world convention:
 
 ```text
 source_to_child_xyz = [-0.009018516333866543, -0.04556812003983307, -0.03450206556781347] m

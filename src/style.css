@@ -2294,9 +2294,9 @@ code {
   color: #1c6a3e;
 }
 
-.scope-tag.excluded {
-  background: #f7e4e0;
-  color: #9e311f;
+.scope-tag.corpus {
+  background: #dff3f6;
+  color: #0f6b78;
 }
 
 .scope-columns ul {
