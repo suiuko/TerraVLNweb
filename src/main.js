@@ -10,7 +10,6 @@ import {
   Code2,
   Compass,
   Copy,
-  Cpu,
   Database,
   Eye,
   EyeOff,
@@ -20,16 +19,16 @@ import {
   Layers,
   Maximize2,
   Menu,
-  MessageSquareText,
   Minimize2,
-  Navigation,
   Pause,
   Play,
   RotateCcw,
   Route,
   ScanLine,
   SlidersHorizontal,
+  Sparkles,
   Terminal,
+  X,
   createIcons,
 } from "lucide";
 import { SITE_CONFIG } from "./site-config.js";
@@ -37,19 +36,46 @@ import "./style.css";
 
 const BASE_URL = import.meta.env.BASE_URL;
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SESSION_COLORS = ["#42c5d4", "#eab94f", "#75b77b", "#ee654c"];
-const HEIGHT_LOW = new THREE.Color("#2d4348");
-const ELEV_STOPS = [
-  new THREE.Color("#298fa3"),
-  new THREE.Color("#42c5d4"),
-  new THREE.Color("#eab94f"),
-  new THREE.Color("#ee593f"),
+
+const SURFACE_COLORS = [
+  new THREE.Color("#2f8cff"), // 0: traversable
+  new THREE.Color("#2cc373"), // 1: grass
+  new THREE.Color("#ea5238"), // 2: building
+  new THREE.Color("#56666d"), // 3: obstacle / structure
 ];
+
+const OBJECT_COLORS = [
+  new THREE.Color("#f59e0b"), // recycling bin
+  new THREE.Color("#f43f5e"), // bench
+  new THREE.Color("#fb923c"), // trash bin
+  new THREE.Color("#34d399"), // pole
+  new THREE.Color("#22d3ee"), // bollard
+  new THREE.Color("#a78bfa"), // building entrance
+  new THREE.Color("#60a5fa"), // fence
+  new THREE.Color("#fb7185"), // planter
+  new THREE.Color("#c084fc"), // bicycle rack
+  new THREE.Color("#facc15"), // traffic sign
+];
+
+const SEASON_COLORS = {
+  winter: "#64b5ff",
+  spring: "#38c6d9",
+  late_spring: "#2cc373",
+  summer: "#ebb844",
+};
+
+const ELEV_STOPS = [
+  new THREE.Color("#206a7c"),
+  new THREE.Color("#38c6d9"),
+  new THREE.Color("#ebb844"),
+  new THREE.Color("#ea5238"),
+];
+
 const RANGE_STOPS = [
-  new THREE.Color("#ee593f"),
-  new THREE.Color("#eab94f"),
-  new THREE.Color("#42c5d4"),
-  new THREE.Color("#365461"),
+  new THREE.Color("#ea5238"),
+  new THREE.Color("#ebb844"),
+  new THREE.Color("#38c6d9"),
+  new THREE.Color("#324e5a"),
 ];
 
 const ICONS = {
@@ -62,7 +88,6 @@ const ICONS = {
   Code2,
   Compass,
   Copy,
-  Cpu,
   Database,
   Eye,
   EyeOff,
@@ -72,16 +97,16 @@ const ICONS = {
   Layers,
   Maximize2,
   Menu,
-  MessageSquareText,
   Minimize2,
-  Navigation,
   Pause,
   Play,
   RotateCcw,
   Route,
   ScanLine,
   SlidersHorizontal,
+  Sparkles,
   Terminal,
+  X,
 };
 
 const refreshIcons = () => createIcons({ icons: ICONS });
@@ -108,7 +133,7 @@ async function copyText(text, button, defaultLabel = "Copy") {
       area.remove();
     }
     button.classList.add("copied");
-    button.innerHTML = `<i data-lucide="check"></i><span>Copied</span>`;
+    button.innerHTML = '<i data-lucide="check"></i><span>Copied</span>';
     refreshIcons();
     window.clearTimeout(button._copyTimer);
     button._copyTimer = window.setTimeout(() => {
@@ -117,7 +142,7 @@ async function copyText(text, button, defaultLabel = "Copy") {
       refreshIcons();
     }, 1800);
   } catch (error) {
-    console.warn("Clipboard write failed", error);
+    console.warn("Clipboard copy failed", error);
   }
 }
 
@@ -128,11 +153,7 @@ function sampleRamp(stops, t) {
   const localT = scaled - idx;
   const a = stops[idx];
   const b = stops[idx + 1];
-  return [
-    a.r + (b.r - a.r) * localT,
-    a.g + (b.g - a.g) * localT,
-    a.b + (b.b - a.b) * localT,
-  ];
+  return [a.r + (b.r - a.r) * localT, a.g + (b.g - a.g) * localT, a.b + (b.b - a.b) * localT];
 }
 
 function canvasSize(canvas) {
@@ -167,15 +188,14 @@ function drawWaypoints(canvas, image, points, mode = "contain", activeIndex = -1
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Subtle dark outer stroke for readability over bright pavement
-  ctx.strokeStyle = "rgba(14, 20, 21, 0.55)";
-  ctx.lineWidth = Math.max(5.5, 7.5 * scale);
+  ctx.strokeStyle = "rgba(9, 13, 14, 0.58)";
+  ctx.lineWidth = Math.max(4.5, 7 * scale);
   ctx.beginPath();
   mapped.forEach(([x, y], index) => (index ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.stroke();
 
-  ctx.strokeStyle = "#ee593f";
-  ctx.lineWidth = Math.max(2.8, 4.4 * scale);
+  ctx.strokeStyle = "#ea5238";
+  ctx.lineWidth = Math.max(2.4, 4.2 * scale);
   ctx.beginPath();
   mapped.forEach(([x, y], index) => (index ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.stroke();
@@ -183,12 +203,12 @@ function drawWaypoints(canvas, image, points, mode = "contain", activeIndex = -1
   mapped.forEach(([x, y], index) => {
     const isLast = index === mapped.length - 1;
     const isActive = index === activeIndex;
-    const radius = Math.max(6.5, (isActive ? 11.5 : 8.8) * scale);
+    const radius = Math.max(5.5, (isActive ? 11.5 : 8.2) * scale);
 
     if (isActive) {
       ctx.beginPath();
       ctx.arc(x, y, radius + 7, 0, Math.PI * 2);
-      ctx.fillStyle = isLast ? "rgba(65, 191, 208, 0.28)" : "rgba(238, 89, 63, 0.3)";
+      ctx.fillStyle = isLast ? "rgba(56, 198, 217, 0.28)" : "rgba(234, 82, 56, 0.3)";
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#ffffff";
@@ -197,14 +217,14 @@ function drawWaypoints(canvas, image, points, mode = "contain", activeIndex = -1
 
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = isLast ? "#41bfd0" : "#ee593f";
+    ctx.fillStyle = isLast ? "#38c6d9" : "#ea5238";
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.strokeStyle = "#ffffff";
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = `700 ${Math.max(9, (isActive ? 11 : 10) * scale)}px ui-monospace, monospace`;
+    ctx.font = `700 ${Math.max(8.5, (isActive ? 10.5 : 9.5) * scale)}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(index + 1), x, y + 0.5);
@@ -212,16 +232,15 @@ function drawWaypoints(canvas, image, points, mode = "contain", activeIndex = -1
     if (isActive) {
       const [rawU, rawV] = points[index];
       const tag = `WP${index + 1} (${rawU}, ${rawV})`;
-      ctx.font = "700 11px ui-monospace, monospace";
-      const metrics = ctx.measureText(tag);
+      ctx.font = '700 10.5px "JetBrains Mono", ui-monospace, monospace';
       const padX = 8;
-      const boxW = metrics.width + padX * 2;
+      const boxW = ctx.measureText(tag).width + padX * 2;
       const boxH = 22;
       const boxX = Math.max(8, Math.min(cssWidth - boxW - 8, x - boxW / 2));
-      const boxY = Math.max(8, y - radius - boxH - 12);
-      ctx.fillStyle = "rgba(14, 20, 21, 0.9)";
+      const boxY = Math.max(8, y - radius - boxH - 10);
+      ctx.fillStyle = "rgba(9, 13, 14, 0.9)";
       ctx.fillRect(boxX, boxY, boxW, boxH);
-      ctx.strokeStyle = isLast ? "#41bfd0" : "#ee593f";
+      ctx.strokeStyle = isLast ? "#38c6d9" : "#ea5238";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(boxX, boxY, boxW, boxH);
       ctx.fillStyle = "#ffffff";
@@ -235,71 +254,53 @@ function drawWaypoints(canvas, image, points, mode = "contain", activeIndex = -1
 }
 
 function rawToScene(raw, index) {
-  // Vehicle frame (x fwd, y left, z up) -> Three.js (-y, z, -x)
+  // Z-up vehicle/world frame (x, y, z) -> Three.js (-y, z, -x)
   return [-raw[index + 1], raw[index + 2], -raw[index]];
 }
 
-function computeColors(raw, mode, palette, elevationColors = null) {
+/* ── 3D Campus Stitched Atlas Viewer (Hero + Full Explorer) ── */
+
+function computeCampusColors(raw, mode) {
   const count = raw.length / 4;
   const colors = new Float32Array(count * 3);
-  const paletteColors = palette.map((c) => new THREE.Color(c));
-  const elevationLow = elevationColors ? new THREE.Color(elevationColors[0]) : null;
-  const elevationHigh = elevationColors ? new THREE.Color(elevationColors[1]) : null;
-
-  let zMin = Number.POSITIVE_INFINITY;
-  let zMax = Number.NEGATIVE_INFINITY;
-  let rMax = 1;
-  for (let i = 0; i < count; i += 1) {
-    const x = raw[i * 4];
-    const y = raw[i * 4 + 1];
-    const z = raw[i * 4 + 2];
-    if (z < zMin) zMin = z;
-    if (z > zMax) zMax = z;
-    if (mode === "range") {
-      const dist = Math.hypot(x, y);
-      if (dist > rMax) rMax = dist;
+  let zMin = -6;
+  let zMax = 24;
+  if (mode === "elevation") {
+    let minVal = Number.POSITIVE_INFINITY;
+    let maxVal = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < count; i += 1) {
+      const z = raw[i * 4 + 2];
+      if (z < minVal) minVal = z;
+      if (z > maxVal) maxVal = z;
     }
+    zMin = Math.max(minVal, -10);
+    zMax = Math.min(maxVal, 26);
   }
-  const zSpan = Math.max(0.01, zMax - zMin);
-  const rCap = Math.min(rMax, 36);
+  const span = Math.max(0.1, zMax - zMin);
 
   for (let i = 0; i < count; i += 1) {
-    const source = i * 4;
-    const target = i * 3;
-    const zNorm = THREE.MathUtils.clamp((raw[source + 2] - zMin) / zSpan, 0, 1);
-
-    if (mode === "elevation") {
-      if (elevationLow && elevationHigh) {
-        colors[target] = elevationLow.r + (elevationHigh.r - elevationLow.r) * zNorm;
-        colors[target + 1] = elevationLow.g + (elevationHigh.g - elevationLow.g) * zNorm;
-        colors[target + 2] = elevationLow.b + (elevationHigh.b - elevationLow.b) * zNorm;
-      } else {
-        const [r, g, b] = sampleRamp(ELEV_STOPS, zNorm);
-        colors[target] = r;
-        colors[target + 1] = g;
-        colors[target + 2] = b;
-      }
-    } else if (mode === "range") {
-      const dist = Math.hypot(raw[source], raw[source + 1]);
-      const rNorm = THREE.MathUtils.clamp(dist / Math.max(1, rCap), 0, 1);
-      const [r, g, b] = sampleRamp(RANGE_STOPS, rNorm);
-      colors[target] = r;
-      colors[target + 1] = g;
-      colors[target + 2] = b;
+    const src = i * 4;
+    const dst = i * 3;
+    const z = raw[src + 2];
+    if (mode === "semantics") {
+      const cid = Math.max(0, Math.min(SURFACE_COLORS.length - 1, Math.round(raw[src + 3])));
+      const base = SURFACE_COLORS[cid];
+      const shade = THREE.MathUtils.clamp(0.72 + ((z + 4) / 24) * 0.36, 0.55, 1.12);
+      colors[dst] = Math.min(1, base.r * shade);
+      colors[dst + 1] = Math.min(1, base.g * shade);
+      colors[dst + 2] = Math.min(1, base.b * shade);
     } else {
-      // Session coloring modulated by height
-      const group = Math.max(0, Math.min(paletteColors.length - 1, Math.round(raw[source + 3])));
-      const high = paletteColors[group];
-      const mix = 0.36 + zNorm * 0.64;
-      colors[target] = HEIGHT_LOW.r + (high.r - HEIGHT_LOW.r) * mix;
-      colors[target + 1] = HEIGHT_LOW.g + (high.g - HEIGHT_LOW.g) * mix;
-      colors[target + 2] = HEIGHT_LOW.b + (high.b - HEIGHT_LOW.b) * mix;
+      const t = THREE.MathUtils.clamp((z - zMin) / span, 0, 1);
+      const [r, g, b] = sampleRamp(ELEV_STOPS, t);
+      colors[dst] = r;
+      colors[dst + 1] = g;
+      colors[dst + 2] = b;
     }
   }
   return colors;
 }
 
-function makePointGeometry(raw, palette, mode, elevationColors = null) {
+function buildCampusPositions(raw) {
   const count = raw.length / 4;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i += 1) {
@@ -308,7 +309,26 @@ function makePointGeometry(raw, palette, mode, elevationColors = null) {
     positions[i * 3 + 1] = y;
     positions[i * 3 + 2] = z;
   }
-  const colors = computeColors(raw, mode, palette, elevationColors);
+  return positions;
+}
+
+function buildObjectGeometry(objRaw) {
+  const count = objRaw.length / 4;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    const src = i * 4;
+    const dst = i * 3;
+    const [x, y, z] = rawToScene(objRaw, src);
+    positions[dst] = x;
+    positions[dst + 1] = y + 0.15;
+    positions[dst + 2] = z;
+    const cid = Math.max(0, Math.min(OBJECT_COLORS.length - 1, Math.round(objRaw[src + 3])));
+    const col = OBJECT_COLORS[cid];
+    colors[dst] = col.r;
+    colors[dst + 1] = col.g;
+    colors[dst + 2] = col.b;
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -316,98 +336,56 @@ function makePointGeometry(raw, palette, mode, elevationColors = null) {
   return geometry;
 }
 
-function makePath(raw, offset, count, color, addBeacons = false) {
-  const group = new THREE.Group();
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    const [x, y, z] = rawToScene(raw, (offset + i) * 4);
-    positions[i * 3] = x;
-    positions[i * 3 + 1] = y + 0.32;
-    positions[i * 3 + 2] = z;
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const line = new THREE.Line(
-    geometry,
-    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.96 }),
-  );
-  group.add(line);
-
-  if (addBeacons && count > 1) {
-    const endIdx = (count - 1) * 3;
-    const goalMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 16, 16),
-      new THREE.MeshBasicMaterial({ color: "#41bfd0" }),
-    );
-    goalMesh.position.set(positions[endIdx], positions[endIdx + 1], positions[endIdx + 2]);
-    group.add(goalMesh);
-  }
-  return group;
-}
-
-function makeRobotAnchorTriad() {
-  const triad = new THREE.Group();
-  const len = 1.9;
-  // +x forward -> Three.js (0, 0, -1)
-  triad.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0.15, 0), len, 0xee593f, 0.45, 0.24));
-  // +y left -> Three.js (-1, 0, 0)
-  triad.add(new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0.15, 0), len * 0.78, 0x69b872, 0.36, 0.2));
-  // +z up -> Three.js (0, 1, 0)
-  triad.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.15, 0), len * 0.65, 0x41bfd0, 0.32, 0.18));
-
-  const ringGeo = new THREE.RingGeometry(0.45, 0.62, 32);
-  ringGeo.rotateX(-Math.PI / 2);
-  const ring = new THREE.Mesh(
-    ringGeo,
-    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
-  );
-  ring.position.y = 0.08;
-  triad.add(ring);
-  return triad;
-}
-
-class PointCloudViewer {
-  constructor(canvas, pointRaw, pathRaw, groups, options = {}) {
+class CampusAtlasViewer {
+  constructor(canvas, pointRaw, objectRaw, pathRaw, atlasMeta, options = {}) {
     this.canvas = canvas;
     this.pointRaw = pointRaw;
-    this.groups = groups;
+    this.atlasMeta = atlasMeta;
     this.options = options;
-    this.palette = options.palette || SESSION_COLORS;
-    this.colorMode = options.initialColorMode || "session";
+    this.colorMode = options.initialColorMode || "semantics";
     this.colorCache = new Map();
-    this.activeId = options.initialGroup || "all";
     this.cameraPreset = options.initialPreset || "orbit";
+    this.activeSeason = "all";
     this.pathsVisible = true;
+    this.objectsVisible = options.showObjects ?? true;
     this.inView = true;
     this.transition = null;
-    this.basePointSize = options.pointSize || 1.0;
+    this.basePointSize = options.pointSize || 1.35;
     this.pointSizeScale = 1.0;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(options.background || "#0e1415");
-    this.camera = new THREE.PerspectiveCamera(44, 1, 0.1, 5000);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.scene.background = options.transparent ? null : new THREE.Color(options.background || "#090d0e");
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.5, 5000);
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: Boolean(options.transparent),
+      powerPreference: "high-performance",
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.06;
-    this.controls.autoRotate = options.autoRotate ?? false;
-    this.controls.autoRotateSpeed = 0.26;
-    this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.minDistance = options.minDistance ?? 4;
-    this.controls.maxDistance = options.maxDistance ?? 2400;
+    this.controls.dampingFactor = 0.055;
+    this.controls.enableZoom = options.enableZoom ?? true;
+    this.controls.enablePan = options.enablePan ?? true;
+    this.controls.autoRotate = options.autoRotate ?? !REDUCED_MOTION;
+    this.controls.autoRotateSpeed = options.autoRotateSpeed ?? 0.25;
+    this.controls.maxPolarAngle = Math.PI * 0.485;
+    this.controls.minDistance = 40;
+    this.controls.maxDistance = 1900;
     this.controls.addEventListener("start", () => {
       this.transition = null;
     });
 
-    const geometry = makePointGeometry(
-      pointRaw,
-      this.palette,
-      this.colorMode,
-      options.elevationColors,
-    );
-    this.colorCache.set(this.colorMode, geometry.getAttribute("color").array);
+    const positions = buildCampusPositions(pointRaw);
+    const colors = computeCampusColors(pointRaw, this.colorMode);
+    this.colorCache.set(this.colorMode, colors);
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geometry.computeBoundingSphere();
 
     this.points = new THREE.Points(
       geometry,
@@ -416,37 +394,53 @@ class PointCloudViewer {
         sizeAttenuation: true,
         vertexColors: true,
         transparent: true,
-        opacity: 0.92,
+        opacity: options.pointOpacity ?? 0.88,
       }),
     );
     this.scene.add(this.points);
 
-    this.paths = new Map();
-    groups.forEach((group, index) => {
-      const pathObj = makePath(
-        pathRaw,
-        group.pathOffset,
-        group.pathCount,
-        options.pathColor || this.palette[index % this.palette.length],
-        Boolean(options.showRobotAnchor),
+    if (objectRaw) {
+      const objGeo = buildObjectGeometry(objectRaw);
+      this.objects = new THREE.Points(
+        objGeo,
+        new THREE.PointsMaterial({
+          size: this.basePointSize * 1.9,
+          sizeAttenuation: true,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.96,
+        }),
       );
-      pathObj.userData.groupId = group.id;
-      this.paths.set(group.id, pathObj);
-      this.scene.add(pathObj);
-    });
-
-    if (options.showRobotAnchor) {
-      this.scene.add(makeRobotAnchorTriad());
+      this.objects.visible = this.objectsVisible;
+      this.scene.add(this.objects);
     }
 
-    const grid = new THREE.GridHelper(
-      options.gridSize || 1100,
-      options.gridDivisions || 22,
-      "#304044",
-      "#1f292c",
-    );
-    grid.position.y = options.gridY ?? -8;
-    this.scene.add(grid);
+    this.sessionLines = [];
+    atlasMeta.sessions.forEach((session) => {
+      const pos = new Float32Array(session.pathCount * 3);
+      for (let i = 0; i < session.pathCount; i += 1) {
+        const [x, y, z] = rawToScene(pathRaw, (session.pathOffset + i) * 4);
+        pos[i * 3] = x;
+        pos[i * 3 + 1] = y + 0.65;
+        pos[i * 3 + 2] = z;
+      }
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const color = SEASON_COLORS[session.season] || "#38c6d9";
+      const line = new THREE.Line(
+        lineGeo,
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: options.pathOpacity ?? 0.9 }),
+      );
+      line.userData.season = session.season;
+      this.sessionLines.push(line);
+      this.scene.add(line);
+    });
+
+    if (options.showGrid !== false) {
+      const grid = new THREE.GridHelper(1100, 22, "#243438", "#152023");
+      grid.position.y = -12;
+      this.scene.add(grid);
+    }
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -454,12 +448,12 @@ class PointCloudViewer {
       (entries) => {
         this.inView = entries.some((entry) => entry.isIntersecting);
       },
-      { rootMargin: "120px" },
+      { rootMargin: "160px" },
     );
     this.intersectionObserver.observe(canvas);
 
     this.resize();
-    this.setGroup(this.activeId, false);
+    this.setCameraPreset(this.cameraPreset, false);
     this.animate = this.animate.bind(this);
     requestAnimationFrame(this.animate);
   }
@@ -474,64 +468,33 @@ class PointCloudViewer {
     this.renderer.render(this.scene, this.camera);
   }
 
-  getActiveBounds() {
-    if (this.activeId === "all") return this.options.allBounds;
-    const group = this.groups.find((item) => item.id === this.activeId);
-    return group ? group.bounds : this.options.allBounds;
-  }
-
-  computeCameraPose(bounds, preset = this.cameraPreset) {
-    const [x, y, z] = bounds.center;
-    const target = new THREE.Vector3(-y, z, -x);
-    const radius = Math.max(bounds.radius, 8);
-    const verticalFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * this.camera.aspect);
-    const fitFov = Math.min(verticalFov, horizontalFov);
-    const distance = (radius / Math.sin(fitFov / 2)) * (this.options.fitPadding ?? 1.0);
-
-    if (preset === "pov") {
-      // Driver chase POV right behind robot origin looking along vehicle +x (-z in Three.js)
-      return {
-        target: new THREE.Vector3(-y * 0.25, Math.max(0.6, z * 0.45), -Math.min(18, Math.max(11, x))),
-        position: new THREE.Vector3(0, 3.6, 6.8),
-        radius,
-      };
-    }
+  computePose(preset) {
+    const [bx, by, bz] = this.atlasMeta.bounds.center;
+    const shiftX = this.options.targetOffsetX || 0;
+    const target = new THREE.Vector3(-by + shiftX, bz, -bx);
+    const radius = Math.max(this.atlasMeta.bounds.radius, 220);
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
+    const dist = (radius / Math.sin(Math.min(vFov, hFov) / 2)) * (this.options.fitPadding ?? 0.78);
 
     if (preset === "top") {
-      return {
-        target,
-        position: target.clone().add(new THREE.Vector3(0, distance * 0.96, 0.08)),
-        radius,
-      };
+      return { target, position: target.clone().add(new THREE.Vector3(0, dist * 1.05, 0.2)) };
     }
-
     if (preset === "oblique") {
-      const dir = new THREE.Vector3(0.42, 0.34, 1.0).normalize();
-      return {
-        target,
-        position: target.clone().addScaledVector(dir, distance * 0.88),
-        radius,
-      };
+      const dir = new THREE.Vector3(0.55, 0.28, 0.85).normalize();
+      return { target, position: target.clone().addScaledVector(dir, dist * 0.72) };
     }
-
-    // Default "orbit" or "iso"
-    const dir =
-      preset === "iso"
-        ? new THREE.Vector3(-0.34, 0.72, 1.25).normalize()
-        : new THREE.Vector3(0, 0.82, 1.3).normalize();
-    return {
-      target,
-      position: target.clone().addScaledVector(dir, distance),
-      radius,
-    };
+    if (preset === "hero") {
+      const dir = new THREE.Vector3(0.45, 0.56, 0.86).normalize();
+      return { target, position: target.clone().addScaledVector(dir, dist * 0.72) };
+    }
+    const dir = new THREE.Vector3(0.32, 0.72, 0.92).normalize();
+    return { target, position: target.clone().addScaledVector(dir, dist * 0.85) };
   }
 
-  applyPose(pose, smooth = true) {
-    this.camera.near = Math.max(0.1, pose.radius / 500);
-    this.camera.far = Math.max(2200, pose.radius * 12);
-    this.camera.updateProjectionMatrix();
-
+  setCameraPreset(preset, smooth = true) {
+    this.cameraPreset = preset;
+    const pose = this.computePose(preset);
     if (!smooth || REDUCED_MOTION) {
       this.transition = null;
       this.controls.target.copy(pose.target);
@@ -540,10 +503,9 @@ class PointCloudViewer {
       this.renderer.render(this.scene, this.camera);
       return;
     }
-
     this.transition = {
       startTime: performance.now(),
-      duration: 460,
+      duration: 500,
       fromPos: this.camera.position.clone(),
       toPos: pose.position.clone(),
       fromTarget: this.controls.target.clone(),
@@ -551,40 +513,12 @@ class PointCloudViewer {
     };
   }
 
-  setGroup(id, smooth = true) {
-    this.activeId = id;
-    if (id === "all") {
-      this.points.geometry.setDrawRange(0, Infinity);
-      this.paths.forEach((line) => {
-        line.visible = this.pathsVisible;
-      });
-    } else {
-      const group = this.groups.find((item) => item.id === id);
-      if (!group) return;
-      this.points.geometry.setDrawRange(group.pointOffset, group.pointCount);
-      this.paths.forEach((line, key) => {
-        line.visible = this.pathsVisible && key === id;
-      });
-    }
-    this.applyPose(this.computeCameraPose(this.getActiveBounds(), this.cameraPreset), smooth);
-  }
-
-  setCameraPreset(preset, smooth = true) {
-    this.cameraPreset = preset;
-    this.applyPose(this.computeCameraPose(this.getActiveBounds(), preset), smooth);
-  }
-
   setColorMode(mode) {
     if (this.colorMode === mode) return;
     this.colorMode = mode;
     let colors = this.colorCache.get(mode);
     if (!colors) {
-      colors = computeColors(
-        this.pointRaw,
-        mode,
-        this.palette,
-        mode === "elevation" ? this.options.elevationColors : null,
-      );
+      colors = computeCampusColors(this.pointRaw, mode);
       this.colorCache.set(mode, colors);
     }
     const attr = this.points.geometry.getAttribute("color");
@@ -593,17 +527,29 @@ class PointCloudViewer {
     this.renderer.render(this.scene, this.camera);
   }
 
-  setPathsVisible(visible) {
-    this.pathsVisible = visible;
-    this.paths.forEach((line, key) => {
-      line.visible = visible && (this.activeId === "all" || key === this.activeId);
+  setSeason(season) {
+    this.activeSeason = season;
+    this.sessionLines.forEach((line) => {
+      line.visible = this.pathsVisible && (season === "all" || line.userData.season === season);
     });
     this.renderer.render(this.scene, this.camera);
   }
 
-  adjustPointSize(multiplier) {
-    this.pointSizeScale = THREE.MathUtils.clamp(this.pointSizeScale * multiplier, 0.5, 2.6);
+  setPathsVisible(visible) {
+    this.pathsVisible = visible;
+    this.setSeason(this.activeSeason);
+  }
+
+  setObjectsVisible(visible) {
+    this.objectsVisible = visible;
+    if (this.objects) this.objects.visible = visible;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  adjustPointSize(mult) {
+    this.pointSizeScale = THREE.MathUtils.clamp(this.pointSizeScale * mult, 0.5, 2.5);
     this.points.material.size = this.basePointSize * this.pointSizeScale;
+    if (this.objects) this.objects.material.size = this.basePointSize * 1.9 * this.pointSizeScale;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -614,15 +560,264 @@ class PointCloudViewer {
   animate(now = performance.now()) {
     requestAnimationFrame(this.animate);
     if (!this.inView && !this.transition) return;
-
     if (this.transition) {
-      const rawT = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
-      const ease = 1 - Math.pow(1 - rawT, 3);
+      const t = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
       this.camera.position.lerpVectors(this.transition.fromPos, this.transition.toPos, ease);
       this.controls.target.lerpVectors(this.transition.fromTarget, this.transition.toTarget, ease);
-      if (rawT >= 1) this.transition = null;
+      if (t >= 1) this.transition = null;
     }
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+}
 
+/* ── 5 cm Dense Local Episode Viewer ───────────────────── */
+
+function computeLocalColors(raw, mode) {
+  const count = raw.length / 4;
+  const colors = new Float32Array(count * 3);
+  const low = new THREE.Color("#35bfd1");
+  const high = new THREE.Color("#f2b94b");
+
+  let zMin = Number.POSITIVE_INFINITY;
+  let zMax = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < count; i += 1) {
+    const z = raw[i * 4 + 2];
+    if (z < zMin) zMin = z;
+    if (z > zMax) zMax = z;
+  }
+  const zSpan = Math.max(0.01, zMax - zMin);
+
+  for (let i = 0; i < count; i += 1) {
+    const src = i * 4;
+    const dst = i * 3;
+    if (mode === "range") {
+      const dist = Math.hypot(raw[src], raw[src + 1]);
+      const [r, g, b] = sampleRamp(RANGE_STOPS, THREE.MathUtils.clamp(dist / 34, 0, 1));
+      colors[dst] = r;
+      colors[dst + 1] = g;
+      colors[dst + 2] = b;
+    } else {
+      const t = THREE.MathUtils.clamp((raw[src + 2] - zMin) / zSpan, 0, 1);
+      colors[dst] = low.r + (high.r - low.r) * t;
+      colors[dst + 1] = low.g + (high.g - low.g) * t;
+      colors[dst + 2] = low.b + (high.b - low.b) * t;
+    }
+  }
+  return colors;
+}
+
+function makeRobotAnchorTriad() {
+  const triad = new THREE.Group();
+  triad.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0.14, 0), 1.9, 0xea5238, 0.45, 0.24));
+  triad.add(new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0.14, 0), 1.45, 0x2cc373, 0.36, 0.2));
+  triad.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.14, 0), 1.25, 0x38c6d9, 0.3, 0.18));
+  const ringGeo = new THREE.RingGeometry(0.42, 0.58, 32);
+  ringGeo.rotateX(-Math.PI / 2);
+  const ring = new THREE.Mesh(
+    ringGeo,
+    new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
+  );
+  ring.position.y = 0.08;
+  triad.add(ring);
+  return triad;
+}
+
+class LocalEpisodeViewer {
+  constructor(canvas, pointRaw, pathRaw, episodes, initialId) {
+    this.canvas = canvas;
+    this.pointRaw = pointRaw;
+    this.episodes = episodes;
+    this.activeId = initialId;
+    this.colorMode = "elevation";
+    this.colorCache = new Map();
+    this.cameraPreset = "iso";
+    this.inView = true;
+    this.transition = null;
+    this.basePointSize = 0.16;
+    this.pointSizeScale = 1.0;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color("#090d0e");
+    this.camera = new THREE.PerspectiveCamera(44, 1, 0.1, 1500);
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    this.controls = new OrbitControls(this.camera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.06;
+    this.controls.maxPolarAngle = Math.PI * 0.49;
+    this.controls.minDistance = 2.5;
+    this.controls.maxDistance = 120;
+    this.controls.addEventListener("start", () => {
+      this.transition = null;
+    });
+
+    const positions = buildCampusPositions(pointRaw);
+    const colors = computeLocalColors(pointRaw, this.colorMode);
+    this.colorCache.set(this.colorMode, colors);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geometry.computeBoundingSphere();
+
+    this.points = new THREE.Points(
+      geometry,
+      new THREE.PointsMaterial({
+        size: this.basePointSize,
+        sizeAttenuation: true,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+      }),
+    );
+    this.scene.add(this.points);
+
+    this.paths = new Map();
+    episodes.forEach((ep) => {
+      const group = new THREE.Group();
+      const pos = new Float32Array(ep.pathCount * 3);
+      for (let i = 0; i < ep.pathCount; i += 1) {
+        const [x, y, z] = rawToScene(pathRaw, (ep.pathOffset + i) * 4);
+        pos[i * 3] = x;
+        pos[i * 3 + 1] = y + 0.3;
+        pos[i * 3 + 2] = z;
+      }
+      const lGeo = new THREE.BufferGeometry();
+      lGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      group.add(new THREE.Line(lGeo, new THREE.LineBasicMaterial({ color: "#ea5238", transparent: true, opacity: 0.96 })));
+      if (ep.pathCount > 1) {
+        const last = (ep.pathCount - 1) * 3;
+        const goal = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 16, 16),
+          new THREE.MeshBasicMaterial({ color: "#38c6d9" }),
+        );
+        goal.position.set(pos[last], pos[last + 1], pos[last + 2]);
+        group.add(goal);
+      }
+      this.paths.set(ep.id, group);
+      this.scene.add(group);
+    });
+
+    this.scene.add(makeRobotAnchorTriad());
+    const grid = new THREE.GridHelper(64, 16, "#2c3c40", "#182326");
+    grid.position.y = -0.65;
+    this.scene.add(grid);
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(canvas);
+    this.intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        this.inView = entries.some((entry) => entry.isIntersecting);
+      },
+      { rootMargin: "120px" },
+    );
+    this.intersectionObserver.observe(canvas);
+
+    this.resize();
+    this.setEpisode(initialId, false);
+    this.animate = this.animate.bind(this);
+    requestAnimationFrame(this.animate);
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  computePose(bounds, preset) {
+    const [x, y, z] = bounds.center;
+    const target = new THREE.Vector3(-y, z, -x);
+    const radius = Math.max(bounds.radius, 10);
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
+    const dist = (radius / Math.sin(Math.min(vFov, hFov) / 2)) * 0.96;
+
+    if (preset === "pov") {
+      return {
+        target: new THREE.Vector3(-y * 0.25, Math.max(0.6, z * 0.45), -Math.min(18, Math.max(11, x))),
+        position: new THREE.Vector3(0, 3.6, 6.8),
+      };
+    }
+    if (preset === "top") {
+      return { target, position: target.clone().add(new THREE.Vector3(0, dist * 0.96, 0.08)) };
+    }
+    const dir = new THREE.Vector3(-0.34, 0.72, 1.25).normalize();
+    return { target, position: target.clone().addScaledVector(dir, dist) };
+  }
+
+  applyPose(pose, smooth = true) {
+    if (!smooth || REDUCED_MOTION) {
+      this.transition = null;
+      this.controls.target.copy(pose.target);
+      this.camera.position.copy(pose.position);
+      this.controls.update();
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+    this.transition = {
+      startTime: performance.now(),
+      duration: 440,
+      fromPos: this.camera.position.clone(),
+      toPos: pose.position.clone(),
+      fromTarget: this.controls.target.clone(),
+      toTarget: pose.target.clone(),
+    };
+  }
+
+  setEpisode(id, smooth = true) {
+    const ep = this.episodes.find((item) => item.id === id);
+    if (!ep) return;
+    this.activeId = id;
+    this.points.geometry.setDrawRange(ep.pointOffset, ep.pointCount);
+    this.paths.forEach((group, key) => {
+      group.visible = key === id;
+    });
+    this.applyPose(this.computePose(ep.bounds, this.cameraPreset), smooth);
+  }
+
+  setCameraPreset(preset, smooth = true) {
+    this.cameraPreset = preset;
+    const ep = this.episodes.find((item) => item.id === this.activeId);
+    if (ep) this.applyPose(this.computePose(ep.bounds, preset), smooth);
+  }
+
+  setColorMode(mode) {
+    if (this.colorMode === mode) return;
+    this.colorMode = mode;
+    let colors = this.colorCache.get(mode);
+    if (!colors) {
+      colors = computeLocalColors(this.pointRaw, mode);
+      this.colorCache.set(mode, colors);
+    }
+    const attr = this.points.geometry.getAttribute("color");
+    attr.array.set(colors);
+    attr.needsUpdate = true;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  adjustPointSize(mult) {
+    this.pointSizeScale = THREE.MathUtils.clamp(this.pointSizeScale * mult, 0.5, 2.5);
+    this.points.material.size = this.basePointSize * this.pointSizeScale;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  animate(now = performance.now()) {
+    requestAnimationFrame(this.animate);
+    if (!this.inView && !this.transition) return;
+    if (this.transition) {
+      const t = Math.min(1, (now - this.transition.startTime) / this.transition.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      this.camera.position.lerpVectors(this.transition.fromPos, this.transition.toPos, ease);
+      this.controls.target.lerpVectors(this.transition.fromTarget, this.transition.toTarget, ease);
+      if (t >= 1) this.transition = null;
+    }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
@@ -630,45 +825,48 @@ class PointCloudViewer {
 
 /* ── Chrome & Config Rendering ─────────────────────────── */
 
+function formatMetric(value, decimals, suffix = "") {
+  return (
+    value.toLocaleString("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }) + suffix
+  );
+}
+
 function renderSiteChrome() {
   const { project, links, stats, releaseRoadmap, bibtex } = SITE_CONFIG;
 
   document.querySelector("#hero-badge").textContent = project.badge;
-  document.querySelector("#hero-title").textContent = project.title;
   document.querySelector("#hero-subtitle").textContent = project.subtitle;
+  document.querySelector("#audit-footnote").textContent = project.auditNote;
 
-  // Header actions
-  const headerActions = document.querySelector("#header-actions");
-  headerActions.innerHTML = `
+  document.querySelector("#header-actions").innerHTML = `
     <a class="nav-btn" href="${links.github.url}" target="_blank" rel="noopener noreferrer">
       <i data-lucide="github"></i>
       <span>GitHub</span>
     </a>
-    <a class="nav-btn primary" href="#day-map">
-      <span>3D Demo</span>
+    <a class="nav-btn primary" href="#atlas">
+      <span>3D Atlas</span>
     </a>
   `;
 
-  // Hero authors & affiliation
-  const authorsWrap = document.querySelector("#hero-authors");
   const authorHtml = project.authors
-    .map((author) =>
-      author.url
-        ? `<a href="${author.url}" target="_blank" rel="noopener noreferrer">${author.name}<sup>${author.affiliation || ""}</sup></a>`
-        : `<span>${author.name}<sup>${author.affiliation || ""}</sup></span>`,
+    .map((a) =>
+      a.url
+        ? `<a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.name}<sup>${a.affiliation || ""}</sup></a>`
+        : `<span>${a.name}<sup>${a.affiliation || ""}</sup></span>`,
     )
     .join(", ");
   const affilHtml = project.affiliations.map((aff) => `<span>${aff.label}</span>`).join(" · ");
-  authorsWrap.innerHTML = `<div>${authorHtml}</div><div class="hero-affiliation">${affilHtml}</div>`;
+  document.querySelector("#hero-authors").innerHTML = `<div>${authorHtml}</div><div class="hero-affiliation">${affilHtml}</div>`;
 
-  // Hero action pills
-  const heroActions = document.querySelector("#hero-actions");
   const pillParts = [
-    `<a class="action-pill primary" href="#day-map"><i data-lucide="scan-line"></i><span>Explore 3D Atlas</span></a>`,
+    '<a class="action-pill primary" href="#atlas"><i data-lucide="scan-line"></i><span>Explore 3D Atlas</span></a>',
     `<a class="action-pill" href="${links.github.url}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i><span>GitHub</span><i data-lucide="arrow-up-right"></i></a>`,
-    `<a class="action-pill" href="#citation"><i data-lucide="file-code-2"></i><span>BibTeX</span></a>`,
+    '<a class="action-pill" href="#videos"><i data-lucide="play"></i><span>Driving Reels</span></a>',
+    '<a class="action-pill" href="#citation"><i data-lucide="file-code-2"></i><span>BibTeX</span></a>',
   ];
-
   [links.paper, links.code, links.dataset].forEach((item) => {
     if (item.url) {
       pillParts.push(
@@ -676,21 +874,19 @@ function renderSiteChrome() {
       );
     } else {
       pillParts.push(
-        `<span class="action-pill muted" aria-disabled="true"><i data-lucide="${item.icon}"></i><span>${item.label}</span><span class="pill-badge">${item.note || "Soon"}</span></span>`,
+        `<span class="action-pill muted" aria-disabled="true"><i data-lucide="${item.icon}"></i><span>${item.label}</span><span class="pill-badge">${item.note}</span></span>`,
       );
     }
   });
-  heroActions.innerHTML = pillParts.join("");
+  document.querySelector("#hero-actions").innerHTML = pillParts.join("");
 
-  // Metrics strip with animated count-up
-  const metricsEl = document.querySelector("#metrics");
-  metricsEl.innerHTML = stats
+  // Metrics strip
+  const metricsGrid = document.querySelector("#metrics-grid");
+  metricsGrid.innerHTML = stats
     .map(
       (item, idx) => `
       <div class="metric-cell">
-        <strong data-target="${item.value}" data-decimals="${item.decimals}" id="metric-val-${idx}">
-          ${formatMetric(item.value, item.decimals)}
-        </strong>
+        <strong id="metric-val-${idx}">${formatMetric(item.value, item.decimals, item.suffix)}</strong>
         <span>${item.label}</span>
         <small>${item.detail}</small>
       </div>`,
@@ -705,13 +901,12 @@ function renderSiteChrome() {
         animated = true;
         obs.disconnect();
         const start = performance.now();
-        const duration = 760;
         const tick = (now) => {
-          const p = Math.min(1, (now - start) / duration);
+          const p = Math.min(1, (now - start) / 720);
           const eased = 1 - Math.pow(1 - p, 3);
           stats.forEach((item, idx) => {
             const el = document.querySelector(`#metric-val-${idx}`);
-            if (el) el.textContent = formatMetric(item.value * eased, item.decimals);
+            if (el) el.textContent = formatMetric(item.value * eased, item.decimals, item.suffix);
           });
           if (p < 1) requestAnimationFrame(tick);
         };
@@ -719,49 +914,39 @@ function renderSiteChrome() {
       },
       { threshold: 0.25 },
     );
-    obs.observe(metricsEl);
+    obs.observe(metricsGrid);
   }
 
-  // Release roadmap cards
-  const roadmapEl = document.querySelector("#roadmap-grid");
-  roadmapEl.innerHTML = releaseRoadmap
+  // Roadmap horizontal list
+  document.querySelector("#roadmap-grid").innerHTML = releaseRoadmap
     .map(
       (item) => `
-      <article class="roadmap-card ${item.status === "live" ? "live" : ""}">
+      <article class="roadmap-row ${item.status === "live" ? "live" : ""}">
         <span class="roadmap-badge">${item.badge}</span>
         <h3>${item.title}</h3>
         <p>${item.description}</p>
         ${
           item.actionUrl
             ? `<a class="roadmap-link" href="${item.actionUrl}" target="_blank" rel="noopener noreferrer">${item.actionLabel}<i data-lucide="arrow-up-right"></i></a>`
-            : ""
+            : "<span></span>"
         }
       </article>`,
     )
     .join("");
 
-  // BibTeX block
-  const bibEl = document.querySelector("#bibtex-code");
-  bibEl.textContent = bibtex;
-  const bibCopyBtn = document.querySelector("#bibtex-copy");
-  bibCopyBtn.addEventListener("click", () => copyText(bibtex, bibCopyBtn, "Copy BibTeX"));
+  // BibTeX
+  document.querySelector("#bibtex-code").textContent = bibtex;
+  const bibBtn = document.querySelector("#bibtex-copy");
+  bibBtn.addEventListener("click", () => copyText(bibtex, bibBtn, "Copy BibTeX"));
 
-  // Footer links
   document.querySelector("#footer-links").innerHTML = `
     <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i>Repository</a>
     <a href="${project.repoUrl}/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-    <a href="#calibration">Calibration</a>
-    <a href="#top">Back to top ↑</a>
+    <a href="#stitched-map">Stitched Map</a>
+    <a href="#top">Top ↑</a>
   `;
 
   refreshIcons();
-}
-
-function formatMetric(value, decimals) {
-  return value.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
 }
 
 function setupNavigation() {
@@ -791,25 +976,22 @@ function setupNavigation() {
     }),
   );
 
-  // Scrollspy active section highlight
-  const sections = navLinks
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
+  const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const spy = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const id = `#${entry.target.id}`;
-        navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === id));
+        navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
       });
     },
-    { rootMargin: "-30% 0px -55% 0px", threshold: 0 },
+    { rootMargin: "-28% 0px -58% 0px" },
   );
-  sections.forEach((section) => spy.observe(section));
+  sections.forEach((s) => spy.observe(s));
 }
 
-function populateHero(metadata) {
-  const primary = metadata.hero;
+function setupHeroPOV(demoMeta) {
+  const primary = demoMeta.hero;
   const image = document.querySelector("#hero-image");
   const canvas = document.querySelector("#hero-waypoints");
   const toggleBtn = document.querySelector("#hero-toggle-waypoints");
@@ -837,200 +1019,352 @@ function populateHero(metadata) {
   });
 }
 
-function makeButton(label, value, active, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = label;
-  button.dataset.value = value;
-  button.classList.toggle("active", active);
-  button.addEventListener("click", onClick);
-  return button;
-}
+/* ── Unified 28-Session 3D Campus Atlas (Hero + Section) ── */
 
-/* ── Full-Day 3D Point Cloud Atlas ─────────────────────── */
-
-async function setupDayMap(metadata) {
-  const statusEl = document.querySelector("#day-map-status");
-  const sectionEl = document.querySelector("#day-map");
-  const [points, paths] = await Promise.all([
-    loadFloat32(metadata.day.pointsFile),
-    loadFloat32(metadata.day.pathsFile),
+async function setupCampus3D(terravln) {
+  const atlas = terravln.campusAtlas;
+  const [pointRaw, objectRaw, pathRaw] = await Promise.all([
+    loadFloat32(atlas.pointsFile),
+    loadFloat32(atlas.objectsFile),
+    loadFloat32(atlas.pathsFile),
   ]);
 
-  const viewer = new PointCloudViewer(
-    document.querySelector("#day-map-canvas"),
-    points,
-    paths,
-    metadata.day.sessions,
+  // 1. Hero live 3D stitched campus canvas
+  const heroViewer = new CampusAtlasViewer(
+    document.querySelector("#hero-cloud-canvas"),
+    pointRaw,
+    null,
+    pathRaw,
+    atlas,
     {
-      allBounds: metadata.day.bounds,
+      transparent: true,
+      showGrid: false,
+      showObjects: false,
+      enableZoom: false,
+      enablePan: false,
       autoRotate: !REDUCED_MOTION,
-      gridSize: 1260,
-      gridDivisions: 28,
-      gridY: -11,
-      pointSize: 0.78,
-      fitPadding: 0.88,
-      initialColorMode: "session",
+      autoRotateSpeed: 0.22,
+      initialPreset: "hero",
+      initialColorMode: "semantics",
+      pointSize: 1.55,
+      pointOpacity: 0.72,
+      pathOpacity: 0.82,
+      fitPadding: 0.72,
+      targetOffsetX: -75,
+    },
+  );
+
+  const heroModeWrap = document.querySelector("#hero-cloud-mode");
+  heroModeWrap.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      heroModeWrap.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      heroViewer.setColorMode(btn.dataset.mode);
+    });
+  });
+
+  // 2. Full interactive 28-session Campus Atlas Explorer
+  const atlasSection = document.querySelector("#atlas");
+  const statusEl = document.querySelector("#campus-status");
+  const explorer = new CampusAtlasViewer(
+    document.querySelector("#campus-canvas"),
+    pointRaw,
+    objectRaw,
+    pathRaw,
+    atlas,
+    {
+      background: "#090d0e",
+      showGrid: true,
+      showObjects: true,
+      autoRotate: !REDUCED_MOTION,
+      autoRotateSpeed: 0.24,
       initialPreset: "orbit",
+      initialColorMode: "semantics",
+      pointSize: 1.4,
+      fitPadding: 0.84,
     },
   );
   statusEl.classList.add("done");
 
-  const tabs = document.querySelector("#day-map-tabs");
-  const legend = document.querySelector("#map-legend");
-  const readout = document.querySelector("#map-readout");
-  const presetWrap = document.querySelector("#day-camera-presets");
+  const legendEl = document.querySelector("#atlas-legend");
+  const readoutEl = document.querySelector("#atlas-readout");
 
-  const setSelection = (id) => {
-    viewer.setGroup(id, true);
-    tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.value === id));
-    legend.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.value === id));
-    if (id === "all") {
-      const mins = (metadata.day.durationS / 60).toFixed(1);
-      readout.textContent = `${metadata.day.rawPointCount.toLocaleString()} pts · ${metadata.day.episodes} episodes · ${metadata.day.pathDistanceM.toFixed(1)} m · ${mins} min`;
+  const renderLegend = (mode) => {
+    if (mode === "semantics") {
+      legendEl.innerHTML =
+        atlas.surfaceClasses
+          .map((c) => `<span class="legend-pill"><i style="background:${c.color}"></i>${c.name}</span>`)
+          .join("") +
+        '<span class="legend-pill"><i style="background:#facc15"></i>10-Class 3D Landmarks</span>';
     } else {
-      const session = metadata.day.sessions.find((item) => item.id === id);
-      const mins = (session.durationS / 60).toFixed(1);
-      readout.textContent = `${session.rawPointCount.toLocaleString()} pts · ${session.episodes} episodes · ${session.pathDistanceM.toFixed(1)} m · ${mins} min`;
+      legendEl.innerHTML = `
+        <span class="legend-pill"><i style="background:#206a7c"></i>Low elevation</span>
+        <span class="legend-pill"><i style="background:#38c6d9"></i>Mid terrain</span>
+        <span class="legend-pill"><i style="background:#ebb844"></i>Buildings</span>
+        <span class="legend-pill"><i style="background:#ea5238"></i>High roofline</span>
+      `;
     }
   };
 
-  tabs.replaceChildren(makeButton("All", "all", true, () => setSelection("all")));
-  metadata.day.sessions.forEach((session) =>
-    tabs.append(makeButton(session.label, session.id, false, () => setSelection(session.id))),
-  );
+  const updateReadout = (season) => {
+    const filtered = season === "all" ? atlas.sessions : atlas.sessions.filter((s) => s.season === season);
+    const km = filtered.reduce((sum, s) => sum + s.distanceM, 0) / 1000;
+    readoutEl.textContent =
+      `${atlas.sampledPointCount.toLocaleString()} shown / ${(atlas.fusedGeometryPoints / 1e6).toFixed(2)}M fused pts · ` +
+      `${filtered.length} sessions · ${km.toFixed(2)} km`;
+  };
 
-  legend.replaceChildren();
-  metadata.day.sessions.forEach((session, index) => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "legend-chip";
-    chip.dataset.value = session.id;
-    chip.innerHTML = `<i style="background:${SESSION_COLORS[index]}"></i>${session.label} · ${session.episodes} ep`;
-    chip.addEventListener("click", () => {
-      setSelection(viewer.activeId === session.id ? "all" : session.id);
-    });
-    legend.append(chip);
-  });
-  setSelection("all");
+  renderLegend("semantics");
+  updateReadout("all");
 
-  // Camera presets
-  presetWrap.querySelectorAll("button").forEach((btn) => {
+  const colorTabs = document.querySelector("#atlas-color-tabs");
+  colorTabs.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const preset = btn.dataset.preset;
-      presetWrap.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-      viewer.setCameraPreset(preset, true);
+      colorTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      explorer.setColorMode(btn.dataset.mode);
+      renderLegend(btn.dataset.mode);
     });
   });
 
-  // Color mode toggle (Session vs Height)
-  const colorBtn = document.querySelector("#day-color-mode");
-  colorBtn.addEventListener("click", () => {
-    const nextMode = viewer.colorMode === "session" ? "elevation" : "session";
-    viewer.setColorMode(nextMode);
-    colorBtn.classList.toggle("active-tool", nextMode === "elevation");
-    colorBtn.title = nextMode === "elevation" ? "Coloring: Elevation (click for Session)" : "Coloring: Session (click for Elevation)";
+  const seasonTabs = document.querySelector("#atlas-season-tabs");
+  seasonTabs.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      seasonTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      explorer.setSeason(btn.dataset.season);
+      updateReadout(btn.dataset.season);
+    });
   });
 
-  // Paths toggle
-  const pathsBtn = document.querySelector("#day-toggle-paths");
+  const presetTabs = document.querySelector("#atlas-camera-presets");
+  presetTabs.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      presetTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      explorer.setCameraPreset(btn.dataset.preset, true);
+    });
+  });
+
+  const objBtn = document.querySelector("#atlas-toggle-objects");
+  objBtn.addEventListener("click", () => {
+    const next = !explorer.objectsVisible;
+    explorer.setObjectsVisible(next);
+    objBtn.classList.toggle("active-tool", next);
+    objBtn.setAttribute("aria-pressed", String(next));
+  });
+
+  const pathsBtn = document.querySelector("#atlas-toggle-paths");
   pathsBtn.addEventListener("click", () => {
-    const next = !viewer.pathsVisible;
-    viewer.setPathsVisible(next);
+    const next = !explorer.pathsVisible;
+    explorer.setPathsVisible(next);
     pathsBtn.classList.toggle("active-tool", next);
     pathsBtn.setAttribute("aria-pressed", String(next));
   });
 
-  // Point size
-  document.querySelector("#day-size-down").addEventListener("click", () => viewer.adjustPointSize(0.8));
-  document.querySelector("#day-size-up").addEventListener("click", () => viewer.adjustPointSize(1.25));
+  document.querySelector("#atlas-size-down").addEventListener("click", () => explorer.adjustPointSize(0.8));
+  document.querySelector("#atlas-size-up").addEventListener("click", () => explorer.adjustPointSize(1.25));
 
-  // Auto-rotate
-  const motion = document.querySelector("#map-motion");
-  let rotating = viewer.controls.autoRotate;
-  const renderMotionIcon = () => {
-    motion.innerHTML = rotating ? '<i data-lucide="pause"></i>' : '<i data-lucide="play"></i>';
-    motion.title = rotating ? "Pause rotation" : "Resume rotation";
-    motion.setAttribute("aria-label", motion.title);
+  const motionBtn = document.querySelector("#atlas-motion");
+  let rotating = explorer.controls.autoRotate;
+  const syncMotion = () => {
+    motionBtn.innerHTML = rotating ? '<i data-lucide="pause"></i>' : '<i data-lucide="play"></i>';
+    motionBtn.title = rotating ? "Pause rotation" : "Resume rotation";
     refreshIcons();
   };
-  motion.addEventListener("click", () => {
+  motionBtn.addEventListener("click", () => {
     rotating = !rotating;
-    viewer.setAutoRotate(rotating);
-    renderMotionIcon();
+    explorer.setAutoRotate(rotating);
+    syncMotion();
   });
-  renderMotionIcon();
+  syncMotion();
 
-  document.querySelector("#map-reset").addEventListener("click", () => viewer.setGroup(viewer.activeId, true));
+  document.querySelector("#atlas-reset").addEventListener("click", () => explorer.setCameraPreset(explorer.cameraPreset, true));
 
-  // Fullscreen toggle
-  const fsBtn = document.querySelector("#day-fullscreen");
-  const syncFsIcon = () => {
-    const isFs = document.fullscreenElement === sectionEl || sectionEl.classList.contains("is-fullscreen");
+  const fsBtn = document.querySelector("#atlas-fullscreen");
+  const syncFs = () => {
+    const isFs = document.fullscreenElement === atlasSection || atlasSection.classList.contains("is-fullscreen");
     fsBtn.innerHTML = isFs ? '<i data-lucide="minimize-2"></i>' : '<i data-lucide="maximize-2"></i>';
-    fsBtn.title = isFs ? "Exit fullscreen" : "Enter fullscreen";
     refreshIcons();
-    window.setTimeout(() => viewer.resize(), 60);
+    window.setTimeout(() => explorer.resize(), 60);
   };
   fsBtn.addEventListener("click", async () => {
-    if (document.fullscreenElement === sectionEl) {
+    if (document.fullscreenElement === atlasSection) {
       await document.exitFullscreen().catch(() => {});
-    } else if (sectionEl.requestFullscreen) {
+    } else if (atlasSection.requestFullscreen) {
       try {
-        await sectionEl.requestFullscreen();
+        await atlasSection.requestFullscreen();
       } catch {
-        sectionEl.classList.toggle("is-fullscreen");
-        syncFsIcon();
+        atlasSection.classList.toggle("is-fullscreen");
+        syncFs();
       }
     } else {
-      sectionEl.classList.toggle("is-fullscreen");
-      syncFsIcon();
+      atlasSection.classList.toggle("is-fullscreen");
+      syncFs();
     }
   });
-  document.addEventListener("fullscreenchange", syncFsIcon);
+  document.addEventListener("fullscreenchange", syncFs);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && sectionEl.classList.contains("is-fullscreen")) {
-      sectionEl.classList.remove("is-fullscreen");
-      syncFsIcon();
+    if (event.key === "Escape" && atlasSection.classList.contains("is-fullscreen")) {
+      atlasSection.classList.remove("is-fullscreen");
+      syncFs();
     }
   });
-
-  return viewer;
 }
 
-/* ── Synchronized Episode Explorer ─────────────────────── */
+/* ── Stitched Big Map & Lightbox ───────────────────────── */
 
-async function setupEpisodes(metadata) {
+function setupStitchedMaps(terravln) {
+  const maps = terravln.stitchedMaps;
+  const tabsWrap = document.querySelector("#stitched-tabs");
+  const imgEl = document.querySelector("#stitched-image");
+  const headEl = document.querySelector("#stitched-heading");
+  const capEl = document.querySelector("#stitched-caption");
+  const pillsEl = document.querySelector("#stitched-pills");
+
+  const lightbox = document.querySelector("#map-lightbox");
+  const lbImg = document.querySelector("#lightbox-img");
+  const lbCap = document.querySelector("#lightbox-caption");
+  let activeMap = maps[0];
+
+  const selectMap = (item) => {
+    activeMap = item;
+    imgEl.src = assetUrl(item.image);
+    imgEl.alt = item.title;
+    headEl.textContent = item.title;
+    capEl.textContent = item.caption;
+    pillsEl.innerHTML = item.metrics.map((m) => `<span>${m}</span>`).join("");
+    tabsWrap.querySelectorAll("button").forEach((btn) => {
+      const on = btn.dataset.id === item.id;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+  };
+
+  tabsWrap.replaceChildren();
+  maps.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "tab";
+    btn.dataset.id = item.id;
+    btn.textContent = item.tab;
+    btn.classList.toggle("active", idx === 0);
+    btn.addEventListener("click", () => selectMap(item));
+    tabsWrap.append(btn);
+  });
+  selectMap(maps[0]);
+
+  const openLightbox = () => {
+    lbImg.src = assetUrl(activeMap.image);
+    lbImg.alt = activeMap.title;
+    lbCap.textContent = `${activeMap.title} — ${activeMap.caption}`;
+    lightbox.hidden = false;
+  };
+  const closeLightbox = () => {
+    lightbox.hidden = true;
+  };
+
+  imgEl.addEventListener("click", openLightbox);
+  document.querySelector("#stitched-zoom").addEventListener("click", openLightbox);
+  document.querySelector("#lightbox-close").addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !lightbox.hidden) closeLightbox();
+  });
+}
+
+/* ── Continuous Video Reels & RGB-D Theatre ────────────── */
+
+function setupVideos(terravln) {
+  const videos = terravln.videos;
+  const videoEl = document.querySelector("#showcase-video");
+  const badgeEl = document.querySelector("#video-badge");
+  const titleEl = document.querySelector("#video-title");
+  const capEl = document.querySelector("#video-caption");
+  const tagsEl = document.querySelector("#video-meta-tags");
+  const railEl = document.querySelector("#video-rail");
+
+  let activeId = videos[0].id;
+  let userPaused = false;
+
+  const selectVideo = (item, autoplay = true) => {
+    activeId = item.id;
+    userPaused = false;
+    videoEl.poster = assetUrl(item.poster);
+    videoEl.src = assetUrl(item.video);
+    videoEl.load();
+    badgeEl.textContent = item.kind === "rgbd" ? "Continuous RGB + Depth" : `Clean RGB · ${item.season}`;
+    titleEl.textContent = item.title;
+    capEl.textContent = item.caption;
+    tagsEl.innerHTML = [item.session, item.maneuver, `${item.durationS.toFixed(1)} s`]
+      .map((t) => `<span>${t}</span>`)
+      .join("");
+    railEl.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.id === item.id));
+    if (autoplay && !REDUCED_MOTION) {
+      videoEl.play().catch(() => {});
+    }
+  };
+
+  railEl.replaceChildren();
+  videos.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `reel-item ${idx === 0 ? "active" : ""}`;
+    btn.dataset.id = item.id;
+    btn.innerHTML = `
+      <div class="reel-thumb">
+        <img src="${assetUrl(item.poster)}" alt="${item.title}" loading="lazy" />
+        <span class="reel-dur">${item.durationS.toFixed(1)}s</span>
+      </div>
+      <div class="reel-copy">
+        <span>${item.season} · ${item.maneuver}</span>
+        <strong>${item.title}</strong>
+        <small>${item.session}</small>
+      </div>
+    `;
+    btn.addEventListener("click", () => selectVideo(item, true));
+    railEl.append(btn);
+  });
+
+  videoEl.addEventListener("pause", () => {
+    if (!videoEl.ended) userPaused = true;
+  });
+  videoEl.addEventListener("play", () => {
+    userPaused = false;
+  });
+
+  // Autoplay gently when scrolled into viewport
+  const obs = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.some((e) => e.isIntersecting);
+      if (visible && !REDUCED_MOTION && !userPaused) {
+        videoEl.play().catch(() => {});
+      } else if (!visible && !videoEl.paused) {
+        videoEl.pause();
+        userPaused = false;
+      }
+    },
+    { threshold: 0.35 },
+  );
+  obs.observe(videoEl);
+
+  selectVideo(videos[0], false);
+}
+
+/* ── Synchronized 5 cm Dense Local Episodes ────────────── */
+
+async function setupEpisodes(demoMeta) {
   const statusEl = document.querySelector("#episode-map-status");
   const [points, paths] = await Promise.all([
-    loadFloat32(metadata.episodePointsFile),
-    loadFloat32(metadata.episodePathsFile),
+    loadFloat32(demoMeta.episodePointsFile),
+    loadFloat32(demoMeta.episodePathsFile),
   ]);
 
-  const viewer = new PointCloudViewer(
+  const viewer = new LocalEpisodeViewer(
     document.querySelector("#episode-map-canvas"),
     points,
     paths,
-    metadata.episodes,
-    {
-      allBounds: metadata.episodes[0].bounds,
-      initialGroup: metadata.primaryEpisode,
-      palette: SESSION_COLORS,
-      pathColor: "#ee593f",
-      elevationColors: ["#35bfd1", "#f2b94b"],
-      initialColorMode: "elevation",
-      initialPreset: "iso",
-      showRobotAnchor: true,
-      pointSize: 0.16,
-      gridSize: 64,
-      gridDivisions: 16,
-      gridY: -0.65,
-      fitPadding: 0.96,
-      minDistance: 2.5,
-      maxDistance: 120,
-    },
+    demoMeta.episodes,
+    demoMeta.primaryEpisode,
   );
-  viewer.controls.autoRotate = false;
   statusEl.classList.add("done");
 
   const tabs = document.querySelector("#episode-tabs");
@@ -1042,9 +1376,9 @@ async function setupEpisodes(metadata) {
 
   let activeIndex = Math.max(
     0,
-    metadata.episodes.findIndex((ep) => ep.id === metadata.primaryEpisode),
+    demoMeta.episodes.findIndex((ep) => ep.id === demoMeta.primaryEpisode),
   );
-  let activeEpisode = metadata.episodes[activeIndex];
+  let activeEpisode = demoMeta.episodes[activeIndex];
   let showWaypoints = true;
   let hoveredWaypoint = -1;
 
@@ -1055,7 +1389,7 @@ async function setupEpisodes(metadata) {
   image.addEventListener("load", redraw);
   new ResizeObserver(redraw).observe(canvas);
 
-  const renderWaypointChips = (episode) => {
+  const renderChips = (episode) => {
     chipsWrap.replaceChildren();
     episode.waypoints.forEach(([u, v], idx) => {
       const chip = document.createElement("button");
@@ -1082,61 +1416,63 @@ async function setupEpisodes(metadata) {
     });
   };
 
-  const selectEpisodeByIndex = (idx) => {
-    activeIndex = (idx + metadata.episodes.length) % metadata.episodes.length;
-    const episode = metadata.episodes[activeIndex];
-    activeEpisode = episode;
+  const selectByIndex = (idx) => {
+    activeIndex = (idx + demoMeta.episodes.length) % demoMeta.episodes.length;
+    const ep = demoMeta.episodes[activeIndex];
+    activeEpisode = ep;
     hoveredWaypoint = -1;
-    viewer.setGroup(episode.id, true);
-    tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.value === episode.id));
-    image.src = assetUrl(episode.image);
-    document.querySelector("#episode-frame-badge").textContent = `Current RGB · 640 × 480 · Anchor #${episode.anchorFrame}`;
+    viewer.setEpisode(ep.id, true);
+    tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.value === ep.id));
+    image.src = assetUrl(ep.image);
+    document.querySelector("#episode-frame-badge").textContent = `Current RGB · 640 × 480 · Anchor #${ep.anchorFrame}`;
     document.querySelector("#episode-label").textContent =
-      `${episode.sessionLabel} · Episode ${String(episode.episode).padStart(2, "0")} · anchor base_link`;
-    document.querySelector("#episode-instruction").textContent = episode.instruction;
-    document.querySelector("#episode-distance").textContent = `${episode.distanceM.toFixed(1)} m`;
-    document.querySelector("#episode-duration").textContent = `${episode.durationS.toFixed(1)} s`;
-    document.querySelector("#episode-points").textContent = `${episode.densePointCount.toLocaleString()}`;
-    document.querySelector("#episode-path-count").textContent = `${episode.pathCount} poses`;
+      `${ep.sessionLabel} · Episode ${String(ep.episode).padStart(2, "0")} · anchor base_link`;
+    document.querySelector("#episode-instruction").textContent = ep.instruction;
+    document.querySelector("#episode-distance").textContent = `${ep.distanceM.toFixed(1)} m`;
+    document.querySelector("#episode-duration").textContent = `${ep.durationS.toFixed(1)} s`;
+    document.querySelector("#episode-points").textContent = ep.densePointCount.toLocaleString();
+    document.querySelector("#episode-path-count").textContent = `${ep.pathCount} poses`;
     document.querySelector("#episode-cloud-badge").textContent =
-      `${episode.pointCount.toLocaleString()} shown / ${episode.densePointCount.toLocaleString()} dense 5 cm voxels`;
-    renderWaypointChips(episode);
+      `${ep.pointCount.toLocaleString()} shown / ${ep.densePointCount.toLocaleString()} dense 5 cm voxels`;
+    renderChips(ep);
   };
 
   tabs.replaceChildren();
-  metadata.episodes.forEach((episode, idx) => {
-    const label = `${episode.sessionLabel.slice(0, 5)} · E${String(episode.episode).padStart(2, "0")}`;
-    tabs.append(makeButton(label, episode.id, idx === activeIndex, () => selectEpisodeByIndex(idx)));
+  demoMeta.episodes.forEach((ep, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.value = ep.id;
+    btn.textContent = `${ep.sessionLabel.slice(0, 5)} · E${String(ep.episode).padStart(2, "0")}`;
+    btn.classList.toggle("active", idx === activeIndex);
+    btn.addEventListener("click", () => selectByIndex(idx));
+    tabs.append(btn);
   });
 
-  document.querySelector("#episode-prev").addEventListener("click", () => selectEpisodeByIndex(activeIndex - 1));
-  document.querySelector("#episode-next").addEventListener("click", () => selectEpisodeByIndex(activeIndex + 1));
+  document.querySelector("#episode-prev").addEventListener("click", () => selectByIndex(activeIndex - 1));
+  document.querySelector("#episode-next").addEventListener("click", () => selectByIndex(activeIndex + 1));
   document.querySelector("#episodes").addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") selectEpisodeByIndex(activeIndex - 1);
-    if (event.key === "ArrowRight") selectEpisodeByIndex(activeIndex + 1);
+    if (event.key === "ArrowLeft") selectByIndex(activeIndex - 1);
+    if (event.key === "ArrowRight") selectByIndex(activeIndex + 1);
   });
 
-  // Camera presets
   presetWrap.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const preset = btn.dataset.preset;
       presetWrap.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-      viewer.setCameraPreset(preset, true);
+      viewer.setCameraPreset(btn.dataset.preset, true);
     });
   });
 
-  // Height / Range color toggle
   const colorBtn = document.querySelector("#episode-color-mode");
   colorBtn.addEventListener("click", () => {
-    const nextMode = viewer.colorMode === "elevation" ? "range" : "elevation";
-    viewer.setColorMode(nextMode);
-    colorBtn.classList.toggle("active-tool", nextMode === "range");
-    colorBtn.title = nextMode === "range" ? "Coloring: Range from robot (click for Elevation)" : "Coloring: Elevation (click for Range)";
+    const next = viewer.colorMode === "elevation" ? "range" : "elevation";
+    viewer.setColorMode(next);
+    colorBtn.classList.toggle("active-tool", next === "range");
+    colorBtn.title = next === "range" ? "Coloring: Range (click for Elevation)" : "Coloring: Elevation (click for Range)";
   });
 
   document.querySelector("#episode-size-down").addEventListener("click", () => viewer.adjustPointSize(0.8));
   document.querySelector("#episode-size-up").addEventListener("click", () => viewer.adjustPointSize(1.25));
-  document.querySelector("#episode-reset").addEventListener("click", () => viewer.setGroup(activeEpisode.id, true));
+  document.querySelector("#episode-reset").addEventListener("click", () => viewer.setEpisode(activeEpisode.id, true));
 
   toggleBtn.addEventListener("click", () => {
     showWaypoints = !showWaypoints;
@@ -1148,24 +1484,75 @@ async function setupEpisodes(metadata) {
     redraw();
   });
 
-  selectEpisodeByIndex(activeIndex);
-  return viewer;
+  selectByIndex(activeIndex);
 }
 
-/* ── Sample Unit & Interactive Inspector ───────────────── */
+/* ── Multi-Season Gallery & Training Unit ──────────────── */
 
-function setupSample(metadata) {
+function setupGalleryAndSample(terravln, demoMeta) {
+  const grid = document.querySelector("#gallery-grid");
+  const filterWrap = document.querySelector("#gallery-filters");
+  grid.replaceChildren();
+
+  const cards = terravln.gallery.map((item) => {
+    const card = document.createElement("article");
+    card.className = "gallery-card";
+    card.dataset.maneuver = item.maneuver;
+
+    const media = document.createElement("div");
+    media.className = "gallery-media";
+    const img = document.createElement("img");
+    img.src = assetUrl(item.image);
+    img.alt = `${item.date} ${item.maneuver} outdoor observation`;
+    img.loading = "lazy";
+    const overlay = document.createElement("canvas");
+    overlay.setAttribute("aria-hidden", "true");
+    const badge = document.createElement("span");
+    badge.className = `maneuver-badge ${item.maneuver}`;
+    badge.textContent = item.maneuver;
+    media.append(img, overlay, badge);
+
+    const redraw = () => drawWaypoints(overlay, img, item.waypoints, "cover");
+    img.addEventListener("load", redraw);
+    new ResizeObserver(redraw).observe(overlay);
+
+    const body = document.createElement("div");
+    body.className = "gallery-body";
+    body.innerHTML = `
+      <div class="gallery-meta">
+        <span>${item.date}</span>
+        <span>${item.trajectory} · f${item.anchorFrame}</span>
+      </div>
+      <p>${item.instruction}</p>
+    `;
+    card.append(media, body);
+    grid.append(card);
+    return { card, redraw };
+  });
+
+  filterWrap.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterWrap.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      cards.forEach(({ card, redraw }) => {
+        const hide = filter !== "all" && card.dataset.maneuver !== filter;
+        card.classList.toggle("hidden-filter", hide);
+        if (!hide) requestAnimationFrame(redraw);
+      });
+    });
+  });
+
+  // 4-frame chronological training unit
   const strip = document.querySelector("#frame-strip");
   const playBtn = document.querySelector("#sample-play");
   const activeLabel = document.querySelector("#sample-active-label");
-  const primaryEpisode =
-    metadata.episodes.find((ep) => ep.id === metadata.primaryEpisode) || metadata.episodes[0];
-  const frameCount = metadata.primaryFrames.length;
+  const primaryEp = demoMeta.episodes.find((e) => e.id === demoMeta.primaryEpisode) || demoMeta.episodes[0];
+  const frameCount = demoMeta.primaryFrames.length;
   let activeFrame = frameCount - 1;
   let timer = null;
 
   strip.replaceChildren();
-  const cards = metadata.primaryFrames.map((path, index) => {
+  const frameCards = demoMeta.primaryFrames.map((path, index) => {
     const isCurrent = index === frameCount - 1;
     const stepTag = isCurrent ? "t0 · current" : `t-${frameCount - 1 - index}`;
     const figure = document.createElement("figure");
@@ -1176,32 +1563,24 @@ function setupSample(metadata) {
     thumb.className = "frame-thumb";
     const image = document.createElement("img");
     image.src = assetUrl(path);
-    image.alt = `Chronological robot observation ${stepTag}`;
+    image.alt = `Chronological observation ${stepTag}`;
     thumb.append(image);
 
     if (isCurrent) {
       const overlay = document.createElement("canvas");
       overlay.setAttribute("aria-hidden", "true");
       thumb.append(overlay);
-      const drawOverlay = () => drawWaypoints(overlay, image, primaryEpisode.waypoints, "cover");
+      const drawOverlay = () => drawWaypoints(overlay, image, primaryEp.waypoints, "cover");
       image.addEventListener("load", drawOverlay);
       new ResizeObserver(drawOverlay).observe(overlay);
     }
 
     const caption = document.createElement("figcaption");
     caption.innerHTML = `<span>${stepTag}</span><span class="frame-pill">${isCurrent ? "5 waypoints" : `frame ${index + 1}/4`}</span>`;
-
     figure.append(thumb, caption);
     figure.addEventListener("click", () => {
       stopPlayback();
       setActiveFrame(index);
-    });
-    figure.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        stopPlayback();
-        setActiveFrame(index);
-      }
     });
     strip.append(figure);
     return { figure, stepTag };
@@ -1209,8 +1588,8 @@ function setupSample(metadata) {
 
   const setActiveFrame = (idx) => {
     activeFrame = idx;
-    cards.forEach(({ figure }, i) => figure.classList.toggle("active", i === idx));
-    activeLabel.textContent = `Inspecting ${cards[idx].stepTag}`;
+    frameCards.forEach(({ figure }, i) => figure.classList.toggle("active", i === idx));
+    activeLabel.textContent = `Inspecting ${frameCards[idx].stepTag}`;
   };
 
   const stopPlayback = () => {
@@ -1229,34 +1608,27 @@ function setupSample(metadata) {
     setActiveFrame(0);
     playBtn.innerHTML = '<i data-lucide="pause"></i><span>Pause</span>';
     refreshIcons();
-    timer = window.setInterval(() => {
-      setActiveFrame((activeFrame + 1) % frameCount);
-    }, 900);
+    timer = window.setInterval(() => setActiveFrame((activeFrame + 1) % frameCount), 900);
   });
-
   setActiveFrame(frameCount - 1);
 
-  // Sample JSON / Asset Tree inspector
   const sampleRecord = {
-    session: primaryEpisode.sessionLabel,
-    episode: primaryEpisode.episode,
-    anchor_frame: primaryEpisode.anchorFrame,
-    rgb_history: metadata.primaryFrames,
-    instruction: primaryEpisode.instruction,
-    waypoints_uv: primaryEpisode.waypoints,
-    base_link: metadata.coordinateFrame.axes,
+    dataset: "TerraVLN V0.1",
+    session: primaryEp.sessionLabel,
+    episode: primaryEp.episode,
+    anchor_frame: primaryEp.anchorFrame,
+    rgb_history: demoMeta.primaryFrames,
+    instruction: primaryEp.instruction,
+    waypoints_uv: primaryEp.waypoints,
+    base_link: demoMeta.coordinateFrame.axes,
     metrics: {
-      distance_m: primaryEpisode.distanceM,
-      duration_s: primaryEpisode.durationS,
-      dense_voxels_5cm: primaryEpisode.densePointCount,
-      local_poses: primaryEpisode.pathCount,
+      distance_m: primaryEp.distanceM,
+      duration_s: primaryEp.durationS,
+      dense_voxels_5cm: primaryEp.densePointCount,
+      local_poses: primaryEp.pathCount,
     },
   };
-  const snippets = {
-    json: JSON.stringify(sampleRecord, null, 2),
-    tree: SITE_CONFIG.assetTree,
-  };
-
+  const snippets = { json: JSON.stringify(sampleRecord, null, 2), tree: SITE_CONFIG.assetTree };
   const codeEl = document.querySelector("#inspector-code");
   const tabsWrap = document.querySelector("#inspector-tabs");
   const copyBtn = document.querySelector("#inspector-copy");
@@ -1271,7 +1643,6 @@ function setupSample(metadata) {
       btn.setAttribute("aria-selected", String(active));
     });
   };
-
   tabsWrap.querySelectorAll("button").forEach((btn) =>
     btn.addEventListener("click", () => renderInspector(btn.dataset.tab)),
   );
@@ -1279,24 +1650,23 @@ function setupSample(metadata) {
   renderInspector("json");
 }
 
-/* ── Calibration Specs & Quick Start ───────────────────── */
+/* ── Calibration & Quick Start ─────────────────────────── */
 
-function setupCalibration(metadata) {
-  const cf = metadata.coordinateFrame;
-  const specsEl = document.querySelector("#calib-specs");
+function setupCalibration(terravln, demoMeta) {
+  const cf = demoMeta.coordinateFrame;
+  const atlas = terravln.campusAtlas;
   const xyzFormatted = cf.sourceToChildXyzM.map((v) => v.toFixed(6)).join(", ");
   const rpyFormatted = cf.sourceToChildRpyDeg.map((v) => `${v.toFixed(1)}°`).join(", ");
 
   const rows = [
     ["Source sensor", cf.source],
-    ["Output frame", `${cf.output} (${cf.axes})`],
+    ["Output vehicle frame", `${cf.output} (${cf.axes})`],
     ["source_to_child_xyz", `[${xyzFormatted}] m`],
     ["source_to_child_rpy", `[${rpyFormatted}]`],
-    ["Trajectory quaternions", `${cf.trajectoryQuaternionOrder} · rotate_world=${cf.rotateOutputWorldWithChildAxes}`],
-    ["Episode dense cloud", cf.episodeCloud],
+    ["Multi-session fusion", `${atlas.sessionCount} sessions · ${atlas.registrationEdges} edges · ${atlas.voxelSizeM} m voxels`],
+    ["Local episode cloud", cf.episodeCloud],
   ];
-
-  specsEl.innerHTML = rows
+  document.querySelector("#calib-specs").innerHTML = rows
     .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
     .join("");
 
@@ -1314,7 +1684,6 @@ function setupCalibration(metadata) {
       btn.setAttribute("aria-selected", String(active));
     });
   };
-
   tabsWrap.querySelectorAll("button").forEach((btn) =>
     btn.addEventListener("click", () => renderCmd(btn.dataset.cmd)),
   );
@@ -1327,13 +1696,21 @@ function setupCalibration(metadata) {
 async function main() {
   renderSiteChrome();
   setupNavigation();
-  const response = await fetch(assetUrl("data/demo.json"));
-  if (!response.ok) throw new Error(`Unable to load demo metadata: ${response.status}`);
-  const metadata = await response.json();
-  populateHero(metadata);
-  setupSample(metadata);
-  setupCalibration(metadata);
-  await Promise.all([setupDayMap(metadata), setupEpisodes(metadata)]);
+  const [terravlnRes, demoRes] = await Promise.all([
+    fetch(assetUrl("data/terravln.json")),
+    fetch(assetUrl("data/demo.json")),
+  ]);
+  if (!terravlnRes.ok) throw new Error(`Unable to load terravln.json: ${terravlnRes.status}`);
+  if (!demoRes.ok) throw new Error(`Unable to load demo.json: ${demoRes.status}`);
+  const [terravln, demoMeta] = await Promise.all([terravlnRes.json(), demoRes.json()]);
+
+  setupHeroPOV(demoMeta);
+  setupStitchedMaps(terravln);
+  setupVideos(terravln);
+  setupGalleryAndSample(terravln, demoMeta);
+  setupCalibration(terravln, demoMeta);
+
+  await Promise.all([setupCampus3D(terravln), setupEpisodes(demoMeta)]);
   document.documentElement.dataset.ready = "true";
 }
 

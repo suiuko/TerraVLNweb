@@ -1,32 +1,32 @@
 /**
- * Centralized project showcase configuration for VLNdata GitHub Pages.
- * Update URLs, authors, affiliations, and BibTeX here when releasing the paper,
- * toolkit, or full dataset.
+ * Centralized project showcase configuration for TerraVLN (V0.1).
+ * Update authors, affiliations, Paper / Code / Dataset URLs, and BibTeX here
+ * as upcoming releases go public.
  */
 
 export const SITE_CONFIG = {
   project: {
-    name: "VLNdata",
-    badge: "Continuous Real-World VLN · Dataset Preview",
-    title: "VLNdata",
+    name: "TerraVLN",
+    version: "V0.1",
+    badge: "Continuous Outdoor Vision-Language Navigation · V0.1",
+    title: "TerraVLN",
     subtitle:
-      "Language-grounded trajectories across long, continuous outdoor campus routes.",
-    metaLine: "Wheeled Robot Corpus · RGB-D, Calibrated Livox MID-360 LiDAR & Point-LIO · 2026",
-    repoOwner: "suiuko",
-    repoName: "VLNdataweb",
-    repoUrl: "https://github.com/suiuko/VLNdataweb",
-    pagesUrl: "https://suiuko.github.io/VLNdataweb/",
+      "Multi-season real-world outdoor navigation unifying calibrated 3D LiDAR maps, continuous RGB-D traversal, and language-grounded waypoint supervision.",
+    auditNote:
+      "Metrics below summarize the audited on-disk subset (36 reviewed ROS bags, Nov 2025 – Aug 2026); an additional unreviewed batch of raw captures is currently undergoing curation.",
+    repoUrl: "https://github.com/suiuko/TerraVLNweb",
+    pagesUrl: "https://suiuko.github.io/TerraVLNweb/",
     authors: [
       {
-        name: "VLNdata Project Contributors",
+        name: "TerraVLN Contributors",
         affiliation: "1",
-        url: "https://github.com/suiuko/VLNdataweb",
+        url: "https://github.com/suiuko/TerraVLNweb",
       },
     ],
     affiliations: [
       {
         id: "1",
-        label: "Continuous Outdoor Vision-Language Navigation Project · Public Preview (2026)",
+        label: "Real-World Wheeled-Robot Navigation Corpus · Public Preview V0.1",
       },
     ],
   },
@@ -35,80 +35,80 @@ export const SITE_CONFIG = {
     github: {
       label: "GitHub",
       icon: "github",
-      url: "https://github.com/suiuko/VLNdataweb",
-      status: "live",
+      url: "https://github.com/suiuko/TerraVLNweb",
     },
     paper: {
       label: "Paper",
       icon: "file-text",
       url: "",
-      status: "coming-soon",
-      note: "Coming soon",
+      note: "Soon",
     },
     code: {
-      label: "Code",
+      label: "Toolkit",
       icon: "code-2",
       url: "",
-      status: "coming-soon",
-      note: "Coming soon",
+      note: "Soon",
     },
     dataset: {
       label: "Dataset",
       icon: "database",
       url: "",
-      status: "coming-soon",
-      note: "Coming soon",
+      note: "Soon",
     },
   },
 
   stats: [
-    { value: 24.44, decimals: 2, label: "hours", detail: "continuous runs" },
-    { value: 97.5, decimals: 1, label: "kilometres", detail: "outdoor traversal" },
-    { value: 104, decimals: 0, label: "ROS bags", detail: "raw captures" },
-    { value: 4.4, decimals: 1, label: "TB raw", detail: "sensor streams" },
-    { value: 5608, decimals: 0, label: "bank episodes", detail: "route segments" },
-    { value: 90400, decimals: 0, label: "trajectory samples", detail: "grounded units" },
+    { value: 28, decimals: 0, suffix: "", label: "Fused sessions", detail: "Unified 3D campus atlas" },
+    { value: 20.6, decimals: 1, suffix: "M", label: "Stitched points", detail: "0.2 m voxel global cloud" },
+    { value: 36, decimals: 0, suffix: "", label: "Audited bags", detail: "1.73 TB verified on disk" },
+    { value: 25.3, decimals: 1, suffix: " km", label: "Mapped routes", detail: "31 canonical Z-up runs" },
+    { value: 1833, decimals: 0, suffix: "", label: "Episodes", detail: "215k continuous frames" },
+    { value: 12000, decimals: 0, suffix: "", label: "VLM task rows", detail: "6,000 multi-frame windows" },
   ],
 
   releaseRoadmap: [
     {
-      title: "Interactive GitHub Showcase",
+      title: "TerraVLN V0.1 Showcase",
       status: "live",
       badge: "Live now",
       description:
-        "Browser-based 3D Point-LIO full-day atlas (2026-04-23), four dense 5 cm motion-compensated episode maps, RGB waypoint overlays, and a minimum 4-frame sample.",
-      actionLabel: "View on GitHub",
-      actionUrl: "https://github.com/suiuko/VLNdataweb",
+        "Interactive 28-session stitched 3D campus atlas (geometry + surface semantics + 10-class landmarks), georeferenced satellite map, continuous RGB-D & RGB driving reels, and 5 cm dense local episodes.",
+      actionLabel: "GitHub repository",
+      actionUrl: "https://github.com/suiuko/TerraVLNweb",
     },
     {
-      title: "Paper & Technical Report",
+      title: "Full Audited Corpus & Manifests",
+      status: "upcoming",
+      badge: "In curation",
+      description:
+        "Complete split manifests, verified Z-up LeRobot & NavDP training views, and integration of remaining unreviewed captures after audit.",
+    },
+    {
+      title: "Paper & Benchmark Suite",
       status: "upcoming",
       badge: "Coming soon",
       description:
-        "Complete dataset characterization, hardware & calibration specification, language annotation protocol, and continuous outdoor VLN evaluations.",
+        "Technical specification, multi-session mapping & calibration details, and continuous outdoor VLN evaluation protocols.",
     },
     {
-      title: "Processing & Benchmark Toolkit",
+      title: "Processing & Loader Toolkit",
       status: "upcoming",
       badge: "Coming soon",
       description:
-        "Synchronization scripts, extrinsic calibration utilities, trajectory bank builders, and reproducible data-loading & evaluation code.",
-    },
-    {
-      title: "Full Dataset & Split Manifests",
-      status: "upcoming",
-      badge: "Coming soon",
-      description:
-        "Public download instructions, verified split manifests, multi-modal observation archives, and natural-language instruction annotations.",
+        "Open-source ROS bag synchronization, extrinsic verification, multi-session registration, and dual-level training loaders.",
     },
   ],
 
   commands: {
-    local: `git clone https://github.com/suiuko/VLNdataweb.git
-cd VLNdataweb
+    local: `git clone https://github.com/suiuko/TerraVLNweb.git
+cd TerraVLNweb
 npm ci
 npm run dev`,
-    rebuild: `export VLN_SOURCE_ROOT=/path/to/VLN
+    rebuild: `# Rebuild stitched 28-session atlas, maps, videos & gallery
+python3 scripts/build_terravln_assets.py
+
+# Rebuild 5 cm dense local episode point clouds (requires rosbags)
+export VLN_SOURCE_ROOT=/path/to/VLN
 python3 scripts/build_dense_lidar_preview.py
 python3 scripts/build_demo_assets.py
 npm run build`,
@@ -116,21 +116,25 @@ npm run build`,
 
   assetTree: `public/
 ├── data/
-│   ├── demo.json            # Calibrated metadata, sessions & 4 episodes
-│   ├── day-points.bin       # 198,197 float32 [x, y, z, session_id] pts
-│   ├── day-paths.bin        # 4,672 float32 Point-LIO path poses
-│   ├── episode-points.bin   # 4 × 60,000 dense motion-compensated pts
-│   └── episode-paths.bin    # Local anchor-frame future trajectories
+│   ├── terravln.json          # 28-session atlas, maps, videos & gallery metadata
+│   ├── campus-points.bin      # 180,000 float32 [x, y, z, surface_class] pts
+│   ├── campus-objects.bin     # 26,000 float32 10-class 3D landmark pts
+│   ├── campus-paths.bin       # 28 multi-session fused trajectories (22.4 km)
+│   ├── demo.json              # 5 cm dense local episode metadata & extrinsics
+│   ├── episode-points.bin     # 4 × 60,000 motion-compensated local LiDAR pts
+│   └── episode-paths.bin      # Anchor-frame future robot trajectories
 └── assets/
-    ├── hero.jpg             # Episode 09 outdoor POV (640 × 480)
-    ├── episodes/            # 4 current RGB frames (E10, E16, E44, E36)
-    └── sample/              # 4 chronological frames (frame-0..3.jpg)`,
+    ├── maps/                  # Stitched satellite, top-down & semantic big maps
+    ├── videos/                # Continuous RGB-D + 4 multi-season driving reels
+    ├── gallery/               # 6 multi-season Left / Straight / Right frames
+    ├── episodes/              # 4 local episode anchor RGB frames (640 × 480)
+    └── sample/                # 4 chronological history frames (t-3 … t0)`,
 
-  bibtex: `@misc{vlndata2026,
-  title        = {VLNdata: Continuous Real-World Vision-Language Navigation Dataset},
-  author       = {VLNdata Project Contributors},
+  bibtex: `@misc{terravln2026,
+  title        = {TerraVLN: Multi-Season Real-World Outdoor Vision-Language Navigation Dataset},
+  author       = {TerraVLN Contributors},
   year         = {2026},
-  howpublished = {\\url{https://suiuko.github.io/VLNdataweb/}},
-  note         = {Public GitHub showcase preview; paper, code, and dataset release coming soon}
+  howpublished = {\\url{https://suiuko.github.io/TerraVLNweb/}},
+  note         = {Version 0.1 public preview; audited on-disk subset with full release forthcoming}
 }`,
 };

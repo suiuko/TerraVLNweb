@@ -1,0 +1,709 @@
+{
+  "version": "V0.1",
+  "name": "TerraVLN",
+  "auditedCorpus": {
+    "auditedRosBags": 36,
+    "auditedRawTb": 1.73,
+    "canonicalUniqueSessions": 31,
+    "canonicalDurationH": 7.61,
+    "canonicalDistanceKm": 25.32,
+    "segmentedEpisodes": 1833,
+    "continuousObservations": 215053,
+    "vlmWindows": 6000,
+    "vlmTaskRows": 12000,
+    "fusedAtlasSessions": 28,
+    "fusedAtlasPoints": 20575992
+  },
+  "campusAtlas": {
+    "pointsFile": "data/campus-points.bin",
+    "objectsFile": "data/campus-objects.bin",
+    "pathsFile": "data/campus-paths.bin",
+    "sampledPointCount": 180000,
+    "sampledObjectCount": 26000,
+    "fusedGeometryPoints": 20575992,
+    "fusedSemanticPoints": 15275309,
+    "fusedObjectPoints": 254358,
+    "sessionCount": 28,
+    "registrationEdges": 65,
+    "voxelSizeM": 0.2,
+    "totalDistanceKm": 22.43,
+    "footprintM": [
+      674.0,
+      783.0
+    ],
+    "dateSpan": "2025-11-25 to 2026-08-22",
+    "bounds": {
+      "center": [
+        -37.664,
+        5.097,
+        7.335
+      ],
+      "radius": 378.358
+    },
+    "surfaceClasses": [
+      {
+        "id": 0,
+        "name": "Traversable",
+        "rawName": "traversable",
+        "color": "#2f8cff"
+      },
+      {
+        "id": 1,
+        "name": "Grass / Foliage",
+        "rawName": "grass",
+        "color": "#2cc373"
+      },
+      {
+        "id": 2,
+        "name": "Buildings",
+        "rawName": "building",
+        "color": "#ee593f"
+      },
+      {
+        "id": 3,
+        "name": "Structure / Other",
+        "rawName": "obstacle_or_unknown",
+        "color": "#64767d"
+      }
+    ],
+    "objectClasses": [
+      {
+        "id": 0,
+        "name": "recycling bin",
+        "count": 11851
+      },
+      {
+        "id": 1,
+        "name": "bench",
+        "count": 35722
+      },
+      {
+        "id": 2,
+        "name": "trash bin",
+        "count": 89501
+      },
+      {
+        "id": 3,
+        "name": "pole",
+        "count": 33803
+      },
+      {
+        "id": 4,
+        "name": "bollard",
+        "count": 24846
+      },
+      {
+        "id": 5,
+        "name": "building entrance",
+        "count": 14207
+      },
+      {
+        "id": 6,
+        "name": "fence",
+        "count": 17401
+      },
+      {
+        "id": 7,
+        "name": "planter",
+        "count": 4672
+      },
+      {
+        "id": 8,
+        "name": "bicycle rack",
+        "count": 5612
+      },
+      {
+        "id": 9,
+        "name": "traffic sign",
+        "count": 16743
+      }
+    ],
+    "sessions": [
+      {
+        "id": "2025-11-25-11-11-00",
+        "date": "2025-11-25",
+        "time": "11:11:00",
+        "season": "winter",
+        "seasonLabel": "Nov 2025 \u2013 Jan 2026",
+        "pathOffset": 0,
+        "pathCount": 180,
+        "distanceM": 1284.1
+      },
+      {
+        "id": "2025-11-25-12-01-06",
+        "date": "2025-11-25",
+        "time": "12:01:06",
+        "season": "winter",
+        "seasonLabel": "Nov 2025 \u2013 Jan 2026",
+        "pathOffset": 180,
+        "pathCount": 180,
+        "distanceM": 331.5
+      },
+      {
+        "id": "2026-01-14-15-16-36",
+        "date": "2026-01-14",
+        "time": "15:16:36",
+        "season": "winter",
+        "seasonLabel": "Nov 2025 \u2013 Jan 2026",
+        "pathOffset": 360,
+        "pathCount": 180,
+        "distanceM": 251.2
+      },
+      {
+        "id": "2026-01-14-15-27-30",
+        "date": "2026-01-14",
+        "time": "15:27:30",
+        "season": "winter",
+        "seasonLabel": "Nov 2025 \u2013 Jan 2026",
+        "pathOffset": 540,
+        "pathCount": 180,
+        "distanceM": 511.4
+      },
+      {
+        "id": "2026-01-14-15-39-56",
+        "date": "2026-01-14",
+        "time": "15:39:56",
+        "season": "winter",
+        "seasonLabel": "Nov 2025 \u2013 Jan 2026",
+        "pathOffset": 720,
+        "pathCount": 180,
+        "distanceM": 337.3
+      },
+      {
+        "id": "2026-01-20-18-05-33",
+        "date": "2026-01-20",
+        "time": "18:05:33",
+        "season": "winter",
+        "seasonLabel": "Nov 2025 \u2013 Jan 2026",
+        "pathOffset": 900,
+        "pathCount": 180,
+        "distanceM": 516.0
+      },
+      {
+        "id": "2026-04-16-21-00-23-002",
+        "date": "2026-04-16",
+        "time": "21:00:23",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 1080,
+        "pathCount": 180,
+        "distanceM": 561.6
+      },
+      {
+        "id": "2026-04-16-21-10-12-001",
+        "date": "2026-04-16",
+        "time": "21:10:12",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 1260,
+        "pathCount": 180,
+        "distanceM": 938.0
+      },
+      {
+        "id": "2026-04-16-21-27-22-003",
+        "date": "2026-04-16",
+        "time": "21:27:22",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 1440,
+        "pathCount": 180,
+        "distanceM": 637.7
+      },
+      {
+        "id": "2026-04-17-19-14-56",
+        "date": "2026-04-17",
+        "time": "19:14:56",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 1620,
+        "pathCount": 180,
+        "distanceM": 637.6
+      },
+      {
+        "id": "2026-04-17-19-26-52",
+        "date": "2026-04-17",
+        "time": "19:26:52",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 1800,
+        "pathCount": 180,
+        "distanceM": 512.9
+      },
+      {
+        "id": "2026-04-17-19-37-05",
+        "date": "2026-04-17",
+        "time": "19:37:05",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 1980,
+        "pathCount": 180,
+        "distanceM": 587.2
+      },
+      {
+        "id": "2026-04-17-19-47-34",
+        "date": "2026-04-17",
+        "time": "19:47:34",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 2160,
+        "pathCount": 180,
+        "distanceM": 551.8
+      },
+      {
+        "id": "2026-04-21-20-09-23-001",
+        "date": "2026-04-21",
+        "time": "20:09:23",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 2340,
+        "pathCount": 180,
+        "distanceM": 1834.6
+      },
+      {
+        "id": "2026-04-21-20-38-45-001",
+        "date": "2026-04-21",
+        "time": "20:38:45",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 2520,
+        "pathCount": 180,
+        "distanceM": 1638.6
+      },
+      {
+        "id": "2026-04-23-18-49-19-002",
+        "date": "2026-04-23",
+        "time": "18:49:19",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 2700,
+        "pathCount": 180,
+        "distanceM": 361.6
+      },
+      {
+        "id": "2026-04-23-18-57-54-003",
+        "date": "2026-04-23",
+        "time": "18:57:54",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 2880,
+        "pathCount": 180,
+        "distanceM": 365.4
+      },
+      {
+        "id": "2026-04-23-19-20-32-004",
+        "date": "2026-04-23",
+        "time": "19:20:32",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 3060,
+        "pathCount": 180,
+        "distanceM": 739.1
+      },
+      {
+        "id": "2026-04-24-19-20-33-001",
+        "date": "2026-04-24",
+        "time": "19:20:33",
+        "season": "spring",
+        "seasonLabel": "Apr 2026",
+        "pathOffset": 3240,
+        "pathCount": 180,
+        "distanceM": 1727.1
+      },
+      {
+        "id": "2026-05-06-19-55-31",
+        "date": "2026-05-06",
+        "time": "19:55:31",
+        "season": "late_spring",
+        "seasonLabel": "May 2026",
+        "pathOffset": 3420,
+        "pathCount": 180,
+        "distanceM": 618.1
+      },
+      {
+        "id": "2026-05-06-20-07-15",
+        "date": "2026-05-06",
+        "time": "20:07:15",
+        "season": "late_spring",
+        "seasonLabel": "May 2026",
+        "pathOffset": 3600,
+        "pathCount": 180,
+        "distanceM": 1158.5
+      },
+      {
+        "id": "2026-05-06-20-23-55",
+        "date": "2026-05-06",
+        "time": "20:23:55",
+        "season": "late_spring",
+        "seasonLabel": "May 2026",
+        "pathOffset": 3780,
+        "pathCount": 180,
+        "distanceM": 842.1
+      },
+      {
+        "id": "2026-08-18-19-08-12",
+        "date": "2026-08-18",
+        "time": "19:08:12",
+        "season": "summer",
+        "seasonLabel": "Aug 2026",
+        "pathOffset": 3960,
+        "pathCount": 180,
+        "distanceM": 679.6
+      },
+      {
+        "id": "2026-08-18-19-24-37",
+        "date": "2026-08-18",
+        "time": "19:24:37",
+        "season": "summer",
+        "seasonLabel": "Aug 2026",
+        "pathOffset": 4140,
+        "pathCount": 180,
+        "distanceM": 873.6
+      },
+      {
+        "id": "2026-08-22-16-25-19",
+        "date": "2026-08-22",
+        "time": "16:25:19",
+        "season": "summer",
+        "seasonLabel": "Aug 2026",
+        "pathOffset": 4320,
+        "pathCount": 180,
+        "distanceM": 869.9
+      },
+      {
+        "id": "2026-08-22-16-47-38",
+        "date": "2026-08-22",
+        "time": "16:47:38",
+        "season": "summer",
+        "seasonLabel": "Aug 2026",
+        "pathOffset": 4500,
+        "pathCount": 180,
+        "distanceM": 1075.9
+      },
+      {
+        "id": "2026-08-22-17-15-17",
+        "date": "2026-08-22",
+        "time": "17:15:17",
+        "season": "summer",
+        "seasonLabel": "Aug 2026",
+        "pathOffset": 4680,
+        "pathCount": 180,
+        "distanceM": 995.6
+      },
+      {
+        "id": "2026-08-22-17-36-41",
+        "date": "2026-08-22",
+        "time": "17:36:41",
+        "season": "summer",
+        "seasonLabel": "Aug 2026",
+        "pathOffset": 4860,
+        "pathCount": 180,
+        "distanceM": 995.1
+      }
+    ]
+  },
+  "stitchedMaps": [
+    {
+      "id": "satellite",
+      "tab": "Satellite Overlay",
+      "title": "Georeferenced 28-Session Campus Satellite Alignment",
+      "caption": "20.58M fused Point-LIO geometry points (cyan) and 28 multi-session trajectories registered onto aerial campus imagery via 5 consensus GNSS anchors (diagnostic 1\u20134 m planar overlay).",
+      "image": "assets/maps/campus-satellite-aligned.jpg",
+      "metrics": [
+        "28 sessions",
+        "5 GNSS anchors",
+        "620 \u00d7 718 m footprint"
+      ]
+    },
+    {
+      "id": "topdown",
+      "tab": "Metric Top-Down",
+      "title": "Unified Multi-Session Metric Top-Down Atlas",
+      "caption": "Conservative whole-session registration (65 accepted FPFH/ICP edges with cycle checks) preserving true metric geometry and 22.43 km of multi-season robot paths.",
+      "image": "assets/maps/campus-topdown.jpg",
+      "metrics": [
+        "20.58M pts",
+        "65 verified edges",
+        "0.20 m voxels"
+      ]
+    },
+    {
+      "id": "semantics",
+      "tab": "Surface Semantics",
+      "title": "Navigation Surface Semantic Projection",
+      "caption": "Multi-view SegFormer predictions projected onto calibrated Z-up LiDAR geometry distinguishing traversable paths (blue), grass/foliage (green), buildings (red), and structures.",
+      "image": "assets/maps/campus-semantics-topdown.jpg",
+      "metrics": [
+        "15.28M surface pts",
+        "4 surface classes",
+        "254k object pts"
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "id": "rgbd-continuous",
+      "kind": "rgbd",
+      "title": "Synchronized RGB + Depth Playback",
+      "subtitle": "Continuous wheeled-robot traversal with live depth pseudocolor inspection",
+      "session": "2026-08-22 \u00b7 16:47:38",
+      "season": "Summer 2026",
+      "maneuver": "Continuous RGB-D",
+      "durationS": 15.0,
+      "caption": "110 ordered observations along a sunlit brick walkway toward Social Impact Coffee; depth rendered as inspection pseudocolor from raw /camera/depth/image_rect_raw.",
+      "video": "assets/videos/rgbd-continuous.mp4",
+      "poster": "assets/videos/rgbd-continuous-poster.jpg"
+    },
+    {
+      "id": "route-underpass",
+      "kind": "rgb",
+      "title": "Pedestrian Underpass & Tree-Lined Path",
+      "subtitle": "May 6, 2026 \u00b7 Dynamic pedestrians & concrete footbridge transition",
+      "session": "2026-05-06 \u00b7 20:07:15",
+      "season": "Late Spring",
+      "maneuver": "Left Turn",
+      "durationS": 11.3,
+      "caption": "Continuous sidewalk navigation past oncoming pedestrians under a concrete campus bridge.",
+      "video": "assets/videos/route-underpass.mp4",
+      "poster": "assets/videos/route-underpass-poster.jpg"
+    },
+    {
+      "id": "route-walkway",
+      "kind": "rgb",
+      "title": "Bicycle Shelter & Covered Archway",
+      "subtitle": "Aug 18, 2026 \u00b7 Shared plaza & narrow structural pass-through",
+      "session": "2026-08-18 \u00b7 19:08:12",
+      "season": "Summer 2026",
+      "maneuver": "Left Turn",
+      "durationS": 10.9,
+      "caption": "Proceeding along tiled paving past a blue bicycle shelter toward the brick building archway.",
+      "video": "assets/videos/route-walkway.mp4",
+      "poster": "assets/videos/route-walkway-poster.jpg"
+    },
+    {
+      "id": "route-courtyard",
+      "kind": "rgb",
+      "title": "Sunlit Courtyard & Timber Barrier",
+      "subtitle": "Aug 22, 2026 \u00b7 High-contrast summer foliage shadows & bend",
+      "session": "2026-08-22 \u00b7 16:25:19",
+      "season": "Summer 2026",
+      "maneuver": "Left Turn",
+      "durationS": 11.4,
+      "caption": "Steering around a curved campus cycleway framed by wooden railings, trees, and brick halls.",
+      "video": "assets/videos/route-courtyard.mp4",
+      "poster": "assets/videos/route-courtyard-poster.jpg"
+    },
+    {
+      "id": "route-intersection",
+      "kind": "rgb",
+      "title": "Golden-Hour Road Approach",
+      "subtitle": "Apr 23, 2026 \u00b7 Low-angle sun, metal railings & curb crossing",
+      "session": "2026-04-23 \u00b7 18:49:19",
+      "season": "Spring 2026",
+      "maneuver": "Left Turn",
+      "durationS": 11.8,
+      "caption": "Approaching a campus roadway junction past stepped brick facades and metal guardrails.",
+      "video": "assets/videos/route-intersection.mp4",
+      "poster": "assets/videos/route-intersection-poster.jpg"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-01",
+      "date": "2026-04-17",
+      "session": "2026_04_17_192652",
+      "trajectory": "trajectory_27",
+      "anchorFrame": 52,
+      "maneuver": "left",
+      "instruction": "Continue along the visible path, turning left through this local segment.",
+      "contextNote": "Walk straight along the sidewalk beside the brick building, passing the red car on your left, then continue forward as the road gently curves right, keeping the trees and lamp posts on your right.",
+      "waypoints": [
+        [
+          167,
+          452
+        ],
+        [
+          146,
+          388
+        ],
+        [
+          132,
+          355
+        ],
+        [
+          120,
+          337
+        ],
+        [
+          106,
+          324
+        ]
+      ],
+      "image": "assets/gallery/gallery-01.jpg"
+    },
+    {
+      "id": "gal-02",
+      "date": "2026-04-17",
+      "session": "2026_04_17_194734",
+      "trajectory": "trajectory_9",
+      "anchorFrame": 42,
+      "maneuver": "straight",
+      "instruction": "Continue straight along the visible traversable route.",
+      "contextNote": "Walk straight ahead on the paved path, passing the 'School of Media, Arts & Humanities' sign on your right, and continue toward the building at the end of the path.",
+      "waypoints": [
+        [
+          271,
+          439
+        ],
+        [
+          267,
+          375
+        ],
+        [
+          260,
+          344
+        ],
+        [
+          253,
+          329
+        ],
+        [
+          246,
+          316
+        ]
+      ],
+      "image": "assets/gallery/gallery-02.jpg"
+    },
+    {
+      "id": "gal-03",
+      "date": "2026-05-06",
+      "session": "2026_05_06_200715",
+      "trajectory": "trajectory_24",
+      "anchorFrame": 22,
+      "maneuver": "left",
+      "instruction": "Continue along the visible path, turning left through this local segment.",
+      "contextNote": "Walk straight on the paved path, pass under the concrete bridge with the banner, then follow the path as it curves slightly left.",
+      "waypoints": [
+        [
+          284,
+          440
+        ],
+        [
+          268,
+          376
+        ],
+        [
+          259,
+          347
+        ],
+        [
+          248,
+          329
+        ],
+        [
+          242,
+          316
+        ]
+      ],
+      "image": "assets/gallery/gallery-03.jpg"
+    },
+    {
+      "id": "gal-04",
+      "date": "2026-05-06",
+      "session": "2026_05_06_202355",
+      "trajectory": "trajectory_18",
+      "anchorFrame": 92,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "contextNote": "Go straight past the green lamp post and metal fence, then turn right onto the road leading to the brick building.",
+      "waypoints": [
+        [
+          344,
+          467
+        ],
+        [
+          404,
+          418
+        ],
+        [
+          450,
+          391
+        ],
+        [
+          480,
+          375
+        ],
+        [
+          498,
+          362
+        ]
+      ],
+      "image": "assets/gallery/gallery-04.jpg"
+    },
+    {
+      "id": "gal-05",
+      "date": "2026-08-18",
+      "session": "2026_08_18_184832",
+      "trajectory": "trajectory_64",
+      "anchorFrame": 12,
+      "maneuver": "straight",
+      "instruction": "Proceed forward while staying on the traversable route.",
+      "contextNote": "Follow the paved path alongside the wooden fence, passing the grassy hill on your left and trees ahead; then turn right toward the modern building.",
+      "waypoints": [
+        [
+          306,
+          461
+        ],
+        [
+          308,
+          420
+        ],
+        [
+          305,
+          388
+        ],
+        [
+          309,
+          361
+        ],
+        [
+          307,
+          346
+        ]
+      ],
+      "image": "assets/gallery/gallery-05.jpg"
+    },
+    {
+      "id": "gal-06",
+      "date": "2026-08-22",
+      "session": "2026_08_22_162519",
+      "trajectory": "trajectory_11",
+      "anchorFrame": 32,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "contextNote": "Turn right onto the sidewalk next to the stone steps, walk straight past the 20 mph sign, and proceed to the road edge where the bus is stopped.",
+      "waypoints": [
+        [
+          281,
+          462
+        ],
+        [
+          329,
+          415
+        ],
+        [
+          387,
+          384
+        ],
+        [
+          432,
+          364
+        ],
+        [
+          476,
+          350
+        ]
+      ],
+      "image": "assets/gallery/gallery-06.jpg"
+    }
+  ]
+}
