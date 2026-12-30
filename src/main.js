@@ -66,11 +66,14 @@ const SEASON_COLORS = {
 };
 
 const ELEV_STOPS = [
-  new THREE.Color("#206a7c"),
-  new THREE.Color("#38c6d9"),
-  new THREE.Color("#ebb844"),
-  new THREE.Color("#ea5238"),
+  new THREE.Color("#254edb"), // deep indigo-blue (lowest ground)
+  new THREE.Color("#06b6d4"), // bright cyan (base campus level)
+  new THREE.Color("#10b981"), // emerald (mid terrain / trees)
+  new THREE.Color("#facc15"), // vivid yellow (building facades)
+  new THREE.Color("#ef4444"), // vivid coral-red (roofline & hilltop)
 ];
+
+const ELEV_HEX = ["#254edb", "#06b6d4", "#10b981", "#facc15", "#ef4444"];
 
 const RANGE_STOPS = [
   new THREE.Color("#ea5238"),
@@ -360,19 +363,34 @@ function rawToScene(raw, index) {
 function computeCampusColors(raw, mode) {
   const count = raw.length / 4;
   const colors = new Float32Array(count * 3);
-  let zMin = -6;
-  let zMax = 18;
+  let q0 = -4.5;
+  let q1 = -1.2;
+  let q2 = 1.0;
+  let q3 = 5.5;
+  let q4 = 15.0;
   if (mode === "elevation") {
-    const sampleStep = Math.max(1, Math.floor(count / 8000));
+    const sampleStep = Math.max(1, Math.floor(count / 12000));
     const zs = [];
     for (let i = 0; i < count; i += sampleStep) {
       zs.push(raw[i * 4 + 2]);
     }
     zs.sort((a, b) => a - b);
-    zMin = zs[Math.floor(zs.length * 0.02)] ?? -6;
-    zMax = zs[Math.floor(zs.length * 0.98)] ?? 18;
+    const at = (p) => zs[Math.min(zs.length - 1, Math.max(0, Math.floor(zs.length * p)))] ?? 0;
+    q0 = at(0.02);
+    q1 = at(0.25);
+    q2 = at(0.55);
+    q3 = at(0.84);
+    q4 = Math.max(at(0.98), q3 + 1.5);
   }
-  const span = Math.max(0.5, zMax - zMin);
+
+  const pieceMap = (z) => {
+    if (z <= q0) return 0;
+    if (z >= q4) return 1;
+    if (z <= q1) return 0.25 * ((z - q0) / Math.max(0.05, q1 - q0));
+    if (z <= q2) return 0.25 + 0.25 * ((z - q1) / Math.max(0.05, q2 - q1));
+    if (z <= q3) return 0.5 + 0.25 * ((z - q2) / Math.max(0.05, q3 - q2));
+    return 0.75 + 0.25 * ((z - q3) / Math.max(0.05, q4 - q3));
+  };
 
   for (let i = 0; i < count; i += 1) {
     const src = i * 4;
@@ -381,12 +399,12 @@ function computeCampusColors(raw, mode) {
     if (mode === "semantics") {
       const cid = Math.max(0, Math.min(SURFACE_COLORS.length - 1, Math.round(raw[src + 3])));
       const base = SURFACE_COLORS[cid];
-      const shade = THREE.MathUtils.clamp(0.72 + ((z + 4) / 24) * 0.36, 0.55, 1.12);
+      const shade = THREE.MathUtils.clamp(0.76 + ((z + 4) / 22) * 0.34, 0.58, 1.12);
       colors[dst] = Math.min(1, base.r * shade);
       colors[dst + 1] = Math.min(1, base.g * shade);
       colors[dst + 2] = Math.min(1, base.b * shade);
     } else {
-      const val = THREE.MathUtils.clamp((z - zMin) / span, 0, 1);
+      const val = pieceMap(z);
       const [r, g, b] = sampleRamp(ELEV_STOPS, val);
       colors[dst] = r;
       colors[dst + 1] = g;
@@ -620,6 +638,7 @@ class CampusAtlasViewer {
     const attr = this.points.geometry.getAttribute("color");
     attr.array.set(colors);
     attr.needsUpdate = true;
+    this.points.geometry.attributes.color.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -937,6 +956,11 @@ function renderSiteChrome(allowCountUp = true) {
   const dict = t();
 
   // Top-right Header Actions + EN / 中文 language toggle
+  const showcaseHref = currentLang === "zh" ? "showcase.html?lang=zh" : "showcase.html?lang=en";
+  document.querySelectorAll('a[href^="showcase.html"]').forEach((a) => {
+    a.setAttribute("href", showcaseHref);
+  });
+
   const headerActions = document.querySelector("#header-actions");
   headerActions.innerHTML = `
     <div class="lang-switch" role="group" aria-label="Language switch">
@@ -947,7 +971,7 @@ function renderSiteChrome(allowCountUp = true) {
       <i data-lucide="github"></i>
       <span>${dict.nav.github}</span>
     </a>
-    <a class="nav-btn primary" href="#atlas">
+    <a class="nav-btn primary" href="${showcaseHref}">
       <span>${dict.nav.atlasBtn}</span>
     </a>
   `;
@@ -967,6 +991,7 @@ function renderSiteChrome(allowCountUp = true) {
   // Hero action pills
   const pillParts = [
     `<a class="action-pill primary" href="#atlas"><i data-lucide="scan-line"></i><span>${dict.hero.ctaAtlas}</span></a>`,
+    `<a class="action-pill accent-cyan" href="${showcaseHref}"><i data-lucide="sparkles"></i><span>${dict.hero.ctaShowcase}</span><i data-lucide="arrow-up-right"></i></a>`,
     `<a class="action-pill" href="${links.github.url}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i><span>${dict.hero.ctaGithub}</span><i data-lucide="arrow-up-right"></i></a>`,
     `<a class="action-pill" href="#videos"><i data-lucide="play"></i><span>${dict.hero.ctaVideos}</span></a>`,
     `<a class="action-pill" href="#citation"><i data-lucide="file-code-2"></i><span>${dict.hero.ctaBibtex}</span></a>`,
@@ -1047,6 +1072,7 @@ function renderSiteChrome(allowCountUp = true) {
 
   // Footer links
   document.querySelector("#footer-links").innerHTML = `
+    <a href="${showcaseHref}"><i data-lucide="sparkles"></i>${dict.footer.showcase}</a>
     <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i>${dict.footer.repo}</a>
     <a href="${project.repoUrl}/issues" target="_blank" rel="noopener noreferrer">${dict.footer.issues}</a>
     <a href="#stitched-map">${dict.footer.bigMap}</a>
@@ -1086,7 +1112,12 @@ function setupNavigation() {
   const bibBtn = document.querySelector("#bibtex-copy");
   bibBtn.addEventListener("click", () => copyText(SITE_CONFIG.bibtex, bibBtn, () => t().release.copyBibtex));
 
-  const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const sections = navLinks
+    .map((a) => {
+      const href = a.getAttribute("href");
+      return href && href.startsWith("#") ? document.querySelector(href) : null;
+    })
+    .filter(Boolean);
   const spy = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -1138,6 +1169,36 @@ function setupHeroPOV(demoMeta) {
 
 /* ── Unified 28-Session 3D Campus Atlas ────────────────── */
 
+let pendingHeroMode = "semantics";
+let pendingAtlasMode = "semantics";
+let heroViewerRef = null;
+let atlasViewerRef = null;
+let onAtlasColorChangeRef = null;
+
+function bindEarlyColorToggles() {
+  const heroModeWrap = document.querySelector("#hero-cloud-mode");
+  if (heroModeWrap) {
+    heroModeWrap.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pendingHeroMode = btn.dataset.mode;
+        heroModeWrap.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        if (heroViewerRef) heroViewerRef.setColorMode(pendingHeroMode);
+      });
+    });
+  }
+
+  const colorTabs = document.querySelector("#atlas-color-tabs");
+  if (colorTabs) {
+    colorTabs.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pendingAtlasMode = btn.dataset.mode;
+        colorTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        if (onAtlasColorChangeRef) onAtlasColorChangeRef(pendingAtlasMode);
+      });
+    });
+  }
+}
+
 async function setupCampus3D(terravln) {
   const atlas = terravln.campusAtlas;
   const [pointRaw, objectRaw, pathRaw] = await Promise.all([
@@ -1161,22 +1222,15 @@ async function setupCampus3D(terravln) {
       autoRotate: !REDUCED_MOTION,
       autoRotateSpeed: 0.22,
       initialPreset: "hero",
-      initialColorMode: "semantics",
-      pointSize: 1.55,
-      pointOpacity: 0.72,
-      pathOpacity: 0.82,
+      initialColorMode: pendingHeroMode,
+      pointSize: 1.65,
+      pointOpacity: 0.86,
+      pathOpacity: 0.78,
       fitPadding: 0.72,
       targetOffsetX: -75,
     },
   );
-
-  const heroModeWrap = document.querySelector("#hero-cloud-mode");
-  heroModeWrap.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      heroModeWrap.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-      heroViewer.setColorMode(btn.dataset.mode);
-    });
-  });
+  heroViewerRef = heroViewer;
 
   const atlasSection = document.querySelector("#atlas");
   const statusEl = document.querySelector("#campus-status");
@@ -1189,21 +1243,31 @@ async function setupCampus3D(terravln) {
     {
       background: "#090d0e",
       showGrid: true,
-      showObjects: true,
+      showObjects: pendingAtlasMode === "semantics",
       autoRotate: !REDUCED_MOTION,
       autoRotateSpeed: 0.24,
       initialPreset: "orbit",
-      initialColorMode: "semantics",
-      pointSize: 1.4,
+      initialColorMode: pendingAtlasMode,
+      pointSize: 1.45,
       fitPadding: 0.84,
     },
   );
+  atlasViewerRef = explorer;
   statusEl.classList.add("done");
 
   const legendEl = document.querySelector("#atlas-legend");
   const readoutEl = document.querySelector("#atlas-readout");
-  let activeColorMode = "semantics";
+  const objBtn = document.querySelector("#atlas-toggle-objects");
+  let activeColorMode = pendingAtlasMode;
   let activeSeason = "all";
+  let userPrefObjectsInSemantics = true;
+
+  const syncObjectBtn = (visible) => {
+    explorer.setObjectsVisible(visible);
+    objBtn.classList.toggle("active-tool", visible);
+    objBtn.setAttribute("aria-pressed", String(visible));
+  };
+  syncObjectBtn(activeColorMode === "semantics" && userPrefObjectsInSemantics);
 
   const renderLegend = () => {
     const dict = t().atlas;
@@ -1214,9 +1278,8 @@ async function setupCampus3D(terravln) {
           .join("") +
         `<span class="legend-pill"><i style="background:#facc15"></i>${dict.landmarksLegend}</span>`;
     } else {
-      const cols = ["#206a7c", "#38c6d9", "#ebb844", "#ea5238"];
       legendEl.innerHTML = dict.elevLegend
-        .map((label, idx) => `<span class="legend-pill"><i style="background:${cols[idx]}"></i>${label}</span>`)
+        .map((label, idx) => `<span class="legend-pill"><i style="background:${ELEV_HEX[idx] || "#ef4444"}"></i>${label}</span>`)
         .join("");
     }
   };
@@ -1236,21 +1299,23 @@ async function setupCampus3D(terravln) {
     }
   };
 
+  onAtlasColorChangeRef = (mode) => {
+    activeColorMode = mode;
+    explorer.setColorMode(activeColorMode);
+    // Keep Elevation pure by hiding semantic landmark dots automatically; restore when back to Semantics
+    if (activeColorMode === "elevation") {
+      syncObjectBtn(false);
+    } else {
+      syncObjectBtn(userPrefObjectsInSemantics);
+    }
+    renderLegend();
+  };
+
   renderLegend();
   updateReadout();
   langListeners.push(() => {
     renderLegend();
     updateReadout();
-  });
-
-  const colorTabs = document.querySelector("#atlas-color-tabs");
-  colorTabs.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeColorMode = btn.dataset.mode;
-      colorTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-      explorer.setColorMode(activeColorMode);
-      renderLegend();
-    });
   });
 
   const seasonTabs = document.querySelector("#atlas-season-tabs");
@@ -1271,12 +1336,10 @@ async function setupCampus3D(terravln) {
     });
   });
 
-  const objBtn = document.querySelector("#atlas-toggle-objects");
   objBtn.addEventListener("click", () => {
     const next = !explorer.objectsVisible;
-    explorer.setObjectsVisible(next);
-    objBtn.classList.toggle("active-tool", next);
-    objBtn.setAttribute("aria-pressed", String(next));
+    if (activeColorMode === "semantics") userPrefObjectsInSemantics = next;
+    syncObjectBtn(next);
   });
 
   const pathsBtn = document.querySelector("#atlas-toggle-paths");
@@ -1621,12 +1684,15 @@ async function setupEpisodes(demoMeta) {
     });
   });
 
-  const colorBtn = document.querySelector("#episode-color-mode");
-  colorBtn.addEventListener("click", () => {
-    const next = viewer.colorMode === "elevation" ? "range" : "elevation";
-    viewer.setColorMode(next);
-    colorBtn.classList.toggle("active-tool", next === "range");
-  });
+  const epColorTabs = document.querySelector("#episode-color-tabs");
+  if (epColorTabs) {
+    epColorTabs.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        epColorTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        viewer.setColorMode(btn.dataset.mode);
+      });
+    });
+  }
 
   document.querySelector("#episode-size-down").addEventListener("click", () => viewer.adjustPointSize(0.8));
   document.querySelector("#episode-size-up").addEventListener("click", () => viewer.adjustPointSize(1.25));
@@ -1875,6 +1941,7 @@ async function main() {
   applyStaticTranslations();
   renderSiteChrome(true);
   setupNavigation();
+  bindEarlyColorToggles();
 
   const [terravlnRes, demoRes] = await Promise.all([
     fetch(assetUrl("data/terravln.json")),

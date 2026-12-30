@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="TerraVLN V0.1 Deep Visual Showcase: interactive 10-class YOLO-World + SAM 3D semantic point cloud explorer, synchronized 2D YOLO+LiDAR vs SegFormer perception pairs, 10 semantic & driving videos, 24 multi-season waypoint samples, and all 28 fused sessions."
+    />
+    <meta name="theme-color" content="#090d0e" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>TerraVLN V0.1 | Deep Visual &amp; Semantic Showcase</title>
+  </head>
+  <body class="showcase-body">
+    <header class="site-header scrolled" id="site-header">
+      <nav class="site-nav" aria-label="Showcase navigation">
+        <a class="brand" id="brand-home-link" href="./" aria-label="Back to TerraVLN home">
+          <span class="brand-mark">T</span>
+          <span class="brand-name">TerraVLN</span>
+          <span class="brand-tag">V0.1</span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="nav-panel" id="nav-panel">
+          <div class="nav-links" id="nav-links">
+            <a href="#yolo-3d" data-s="nav.yolo3d">YOLO 3D Cloud</a>
+            <a href="#perception" data-s="nav.perception">2D Perception</a>
+            <a href="#video-library" data-s="nav.videos">Video Library</a>
+            <a href="#extended-gallery" data-s="nav.gallery">24-Sample Gallery</a>
+            <a href="#sessions-ledger" data-s="nav.ledger">28 Sessions</a>
+          </div>
+          <div class="nav-actions" id="showcase-header-actions"></div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="sc-main">
+      <!-- ── INTRO HEADER ────────────────────────────────────── -->
+      <section class="sc-intro">
+        <div class="sc-intro-inner">
+          <div>
+            <p class="eyebrow light" data-s="intro.eyebrow">TerraVLN V0.1 · Deep Visual &amp; Semantic Explorer</p>
+            <h1 data-s="intro.title">YOLO 3D semantics, perception pairs, videos &amp; full corpus gallery.</h1>
+            <p class="sc-intro-lead" data-s="intro.lead"></p>
+          </div>
+          <div class="sc-quick-stats" id="sc-quick-stats"></div>
+        </div>
+      </section>
+
+      <!-- ── 1. INTERACTIVE 10-CLASS YOLO-WORLD + SAM 3D VIEWER ─ -->
+      <section class="yolo-stage" id="yolo-3d" aria-labelledby="yolo-3d-title">
+        <canvas id="yolo-canvas" aria-label="Interactive 10-class YOLO-World and SAM 3D semantic point cloud"></canvas>
+
+        <div class="viewer-status" id="yolo-status" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span data-s="yolo.loading">Loading 80,000 YOLO-World + SAM 3D semantic object points…</span>
+        </div>
+
+        <div class="yolo-top-bar">
+          <div class="yolo-head">
+            <p class="eyebrow light" data-s="yolo.eyebrow">YOLO-World + SAM · 10 Static 3D Object Classes</p>
+            <h2 id="yolo-3d-title" data-s="yolo.title">Interactive 3D semantic object landmark cloud.</h2>
+          </div>
+
+          <div class="yolo-toolbar">
+            <div class="segmented" id="yolo-backdrop-tabs" aria-label="Background point cloud mode">
+              <button type="button" data-bg="grey" class="active" data-s="yolo.bgGrey">Grey LiDAR</button>
+              <button type="button" data-bg="semantics" data-s="yolo.bgSem">Surface Sem</button>
+              <button type="button" data-bg="none" data-s="yolo.bgNone">YOLO Only</button>
+            </div>
+            <div class="segmented" id="yolo-camera-tabs" aria-label="Camera view">
+              <button type="button" data-preset="orbit" class="active" data-s="yolo.cam3d">3D</button>
+              <button type="button" data-preset="top" data-s="yolo.camTop">Top</button>
+              <button type="button" data-preset="closeup" data-s="yolo.camClose">Close</button>
+            </div>
+            <div class="icon-tools">
+              <button id="yolo-toggle-paths" type="button" class="active-tool" aria-pressed="true" title="Toggle 28 robot paths">
+                <i data-lucide="route"></i>
+              </button>
+              <button id="yolo-size-down" type="button" title="Decrease point size"><span class="size-glyph">−</span></button>
+              <button id="yolo-size-up" type="button" title="Increase point size"><span class="size-glyph">+</span></button>
+              <button id="yolo-motion" type="button" title="Pause rotation"><i data-lucide="pause"></i></button>
+              <button id="yolo-reset" type="button" title="Reset camera"><i data-lucide="rotate-ccw"></i></button>
+              <button id="yolo-fullscreen" type="button" title="Fullscreen"><i data-lucide="maximize-2"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="yolo-class-panel" aria-label="Filter 10 YOLO 3D object classes">
+          <div class="yolo-panel-head">
+            <strong data-s="yolo.panelTitle">10 YOLO-World Classes</strong>
+            <div class="yolo-bulk-btns">
+              <button type="button" id="yolo-select-all" data-s="yolo.all">All</button>
+              <button type="button" id="yolo-clear-all" data-s="yolo.clear">Clear</button>
+            </div>
+          </div>
+          <div class="yolo-class-list" id="yolo-class-list"></div>
+          <div class="yolo-panel-foot" id="yolo-readout"></div>
+        </aside>
+      </section>
+
+      <!-- ── 2. 2D PERCEPTION PAIRS (YOLO+SAM+LIDAR <-> SEGFORMER) -->
+      <section class="sc-section sc-paper" id="perception" aria-labelledby="perception-title">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow dark" data-s="perception.eyebrow">2D-to-3D Perception Pipeline</p>
+            <h2 id="perception-title" data-s="perception.title">YOLO-World + LiDAR projection vs. SegFormer surfaces.</h2>
+          </div>
+          <div class="sc-controls-wrap">
+            <div class="filter-tabs" id="perc-season-filters">
+              <button type="button" data-season="all" class="active" data-s="perception.all">All (12)</button>
+              <button type="button" data-season="winter" data-s="perception.winter">Winter</button>
+              <button type="button" data-season="spring" data-s="perception.spring">Spring</button>
+              <button type="button" data-season="late_spring" data-s="perception.lateSpring">Late Spring</button>
+              <button type="button" data-season="summer" data-s="perception.summer">Summer</button>
+            </div>
+            <div class="filter-tabs" id="perc-view-mode">
+              <button type="button" data-view="both" class="active" data-s="perception.both">Side-by-Side</button>
+              <button type="button" data-view="yolo" data-s="perception.yoloOnly">YOLO + LiDAR</button>
+              <button type="button" data-view="seg" data-s="perception.segOnly">SegFormer</button>
+            </div>
+          </div>
+        </div>
+        <p class="sc-section-desc" data-s="perception.desc"></p>
+        <div class="perc-grid" id="perc-grid"></div>
+      </section>
+
+      <!-- ── 3. EXTENDED VIDEO LIBRARY (3D SEMANTICS + DRIVING) ─ -->
+      <section class="sc-section sc-night" id="video-library" aria-labelledby="vidlib-title">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow light" data-s="videos.eyebrow">Extended Video Library · 10 Reels</p>
+            <h2 id="vidlib-title" data-s="videos.title">3D semantic point-cloud tours &amp; multi-season driving.</h2>
+          </div>
+          <div class="segmented" id="vidlib-cat-tabs">
+            <button type="button" data-cat="all" class="active" data-s="videos.catAll">All (10)</button>
+            <button type="button" data-cat="semantic3d" data-s="videos.catSem">3D Semantics (4)</button>
+            <button type="button" data-cat="driving" data-s="videos.catDrive">Multi-Season RGB (6)</button>
+          </div>
+        </div>
+
+        <div class="sc-video-stage">
+          <div class="video-player-frame sc-main-player">
+            <video id="sc-video" controls muted loop playsinline preload="metadata"></video>
+            <span class="video-kind-badge" id="sc-video-badge"></span>
+          </div>
+          <div class="video-info-bar">
+            <div>
+              <h3 id="sc-video-title"></h3>
+              <p id="sc-video-sub"></p>
+            </div>
+            <div class="video-meta-tags" id="sc-video-tags"></div>
+          </div>
+        </div>
+
+        <div class="sc-video-grid" id="sc-video-grid"></div>
+      </section>
+
+      <!-- ── 4. EXTENDED 24-SAMPLE MULTI-SEASON GALLERY ──────── -->
+      <section class="sc-section sc-white" id="extended-gallery" aria-labelledby="extgal-title">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow dark" data-s="gallery.eyebrow">Extended Multi-Season Ground Truth · 24 Samples</p>
+            <h2 id="extgal-title" data-s="gallery.title">Language instructions &amp; 5-waypoint targets across seasons.</h2>
+          </div>
+          <div class="sc-controls-wrap">
+            <div class="filter-tabs" id="ext-maneuver-filters">
+              <button type="button" data-maneuver="all" class="active" data-s="gallery.allMan">All (24)</button>
+              <button type="button" data-maneuver="left" data-s="gallery.left">Left</button>
+              <button type="button" data-maneuver="straight" data-s="gallery.straight">Straight</button>
+              <button type="button" data-maneuver="right" data-s="gallery.right">Right</button>
+            </div>
+            <div class="filter-tabs" id="ext-season-filters">
+              <button type="button" data-season="all" class="active" data-s="gallery.allSea">All Months</button>
+              <button type="button" data-season="spring" data-s="gallery.apr">Apr</button>
+              <button type="button" data-season="late_spring" data-s="gallery.may">May</button>
+              <button type="button" data-season="summer" data-s="gallery.aug">Aug</button>
+            </div>
+            <button type="button" class="sc-wp-toggle active" id="ext-wp-toggle" aria-pressed="true">
+              <i data-lucide="eye"></i>
+              <span data-s="gallery.wpOn">Waypoints</span>
+            </button>
+          </div>
+        </div>
+        <div class="ext-gallery-grid" id="ext-gallery-grid"></div>
+      </section>
+
+      <!-- ── 5. 6-DOF POSE-GRAPH DIAGNOSTICS & 28-SESSION LEDGER ─ -->
+      <section class="sc-section sc-paper" id="sessions-ledger" aria-labelledby="ledger-title">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow dark" data-s="ledger.eyebrow">6-DoF Pose-Graph Quality &amp; Full Session Breakdown</p>
+            <h2 id="ledger-title" data-s="ledger.title">Before vs. after elevation refinement across all 28 sessions.</h2>
+          </div>
+          <p class="section-lead" data-s="ledger.lead"></p>
+        </div>
+
+        <div class="diag-kpi-grid" id="diag-kpi-grid"></div>
+
+        <div class="diag-figure-card">
+          <img id="diag-figure-img" alt="Before vs after 6-DoF submap pose-graph elevation comparison" />
+          <button type="button" class="zoom-pill" id="diag-zoom-btn">
+            <i data-lucide="maximize-2"></i>
+            <span data-s="ledger.expand">Expand diagnostic chart</span>
+          </button>
+        </div>
+
+        <div class="ledger-controls">
+          <h3 data-s="ledger.tableTitle">All 28 Fused Multi-Season Sessions</h3>
+          <div class="filter-tabs" id="ledger-season-filters">
+            <button type="button" data-season="all" class="active" data-s="ledger.all">All 28</button>
+            <button type="button" data-season="winter" data-s="ledger.winter">Nov–Jan</button>
+            <button type="button" data-season="spring" data-s="ledger.spring">Apr</button>
+            <button type="button" data-season="late_spring" data-s="ledger.lateSpring">May</button>
+            <button type="button" data-season="summer" data-s="ledger.summer">Aug</button>
+          </div>
+        </div>
+
+        <div class="ledger-table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr id="ledger-thead-row"></tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-left">
+        <a class="brand footer-brand" id="footer-home-link" href="./">
+          <span class="brand-mark">T</span>
+          <span class="brand-name">TerraVLN</span>
+          <span class="brand-tag">V0.1</span>
+        </a>
+        <p data-s="footer.tagline">Deep Visual &amp; Semantic Showcase · Contributor: Gaojing Zhang</p>
+      </div>
+      <div class="footer-links" id="sc-footer-links"></div>
+      <span class="footer-note">TerraVLN · V0.1</span>
+    </footer>
+
+    <!-- Shared Lightbox -->
+    <div class="lightbox" id="sc-lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded media inspection">
+      <button type="button" class="lightbox-close" id="sc-lightbox-close" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="sc-lb-stage">
+        <img id="sc-lb-img" alt="" />
+        <canvas id="sc-lb-canvas" aria-hidden="true"></canvas>
+      </div>
+      <p class="lightbox-caption" id="sc-lb-caption"></p>
+    </div>
+
+    <script type="module" src="/src/showcase.js"></script>
+  </body>
+</html>

@@ -53,6 +53,7 @@
             <a href="#gallery" data-i18n="nav.gallery">Gallery</a>
             <a href="#calibration" data-i18n="nav.calibration">Calibration</a>
             <a href="#citation" data-i18n="nav.cite">Cite</a>
+            <a href="showcase.html" class="nav-showcase-link" data-i18n="nav.showcase">Deep Showcase</a>
           </div>
           <div class="nav-actions" id="header-actions" aria-label="Repository links and language switch"></div>
         </div>
@@ -358,10 +359,11 @@
                 <button type="button" data-preset="iso" class="active" data-i18n="episodes.camIso">3D Iso</button>
                 <button type="button" data-preset="top" data-i18n="episodes.camTop">Top BEV</button>
               </div>
+              <div class="segmented compact" id="episode-color-tabs" aria-label="Episode point cloud coloring">
+                <button type="button" data-mode="elevation" class="active" data-i18n="episodes.colorHeight">Height</button>
+                <button type="button" data-mode="range" data-i18n="episodes.colorRange">Range</button>
+              </div>
               <div class="icon-tools compact">
-                <button id="episode-color-mode" type="button" title="Toggle Height / Range coloring" aria-label="Toggle Height or Range coloring">
-                  <i data-lucide="layers"></i>
-                </button>
                 <button id="episode-size-down" type="button" title="Decrease point size" aria-label="Decrease point size">
                   <span class="size-glyph">−</span>
                 </button>
@@ -478,14 +480,26 @@
             <pre class="code-block"><code id="inspector-code"></code></pre>
           </div>
         </div>
+        <div class="showcase-cta-banner" aria-label="Open full visual showcase">
+          <div>
+            <p class="eyebrow light" data-i18n="showcaseBanner.eyebrow">Full Visual &amp; Semantic Explorer</p>
+            <h3 data-i18n="showcaseBanner.title">Explore YOLO-World 3D object clouds, 2D perception pairs, and 12+ driving &amp; semantic videos.</h3>
+            <p data-i18n="showcaseBanner.desc"></p>
+          </div>
+          <a class="action-pill primary showcase-banner-btn" id="showcase-banner-link" href="showcase.html">
+            <i data-lucide="sparkles"></i>
+            <span data-i18n="showcaseBanner.cta">Open Deep Showcase Page</span>
+            <i data-lucide="arrow-up-right"></i>
+          </a>
+        </div>
       </section>
 
       <!-- ── 8. CALIBRATION, QUICK START & CITATION ──────────── -->
       <section class="calibration section-pad" id="calibration" aria-labelledby="calibration-title">
         <div class="section-heading row-heading">
           <div>
-            <p class="eyebrow dark" data-i18n="calibration.eyebrow">Calibration &amp; Reproducibility</p>
-            <h2 id="calibration-title" data-i18n="calibration.title">Verified Z-up sensor contract.</h2>
+            <p class="eyebrow dark" data-i18n="calibration.eyebrow">Calibration &amp; Coordinate Frames</p>
+            <h2 id="calibration-title" data-i18n="calibration.title">Calibrated Z-up sensor alignment.</h2>
           </div>
           <p class="section-lead" data-i18n="calibration.lead"></p>
         </div>

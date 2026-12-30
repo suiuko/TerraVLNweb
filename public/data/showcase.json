@@ -1,0 +1,1714 @@
+{
+  "version": "V0.1",
+  "name": "TerraVLN Deep Showcase",
+  "yoloCloud": {
+    "file": "data/yolo-objects.bin",
+    "sampledPointCount": 80002,
+    "fusedVoxelCount": 205907,
+    "totalSessionInstances": 10034,
+    "classes": [
+      {
+        "id": 0,
+        "name": "recycling bin",
+        "nameZh": "分类回收箱",
+        "color": "#f59e0b",
+        "fusedVoxels": 11452,
+        "sampledPoints": 6038,
+        "sessionInstances": 606
+      },
+      {
+        "id": 1,
+        "name": "bench",
+        "nameZh": "户外长椅",
+        "color": "#ec4899",
+        "fusedVoxels": 30362,
+        "sampledPoints": 10220,
+        "sessionInstances": 1160
+      },
+      {
+        "id": 2,
+        "name": "trash bin",
+        "nameZh": "垃圾桶",
+        "color": "#fb923c",
+        "fusedVoxels": 68601,
+        "sampledPoints": 18678,
+        "sessionInstances": 2829
+      },
+      {
+        "id": 3,
+        "name": "pole",
+        "nameZh": "灯杆 / 立柱",
+        "color": "#22c55e",
+        "fusedVoxels": 27421,
+        "sampledPoints": 9570,
+        "sessionInstances": 2475
+      },
+      {
+        "id": 4,
+        "name": "bollard",
+        "nameZh": "防撞路桩",
+        "color": "#06b6d4",
+        "fusedVoxels": 17516,
+        "sampledPoints": 7379,
+        "sessionInstances": 700
+      },
+      {
+        "id": 5,
+        "name": "building entrance",
+        "nameZh": "建筑出入口",
+        "color": "#8b5cf6",
+        "fusedVoxels": 11837,
+        "sampledPoints": 6123,
+        "sessionInstances": 697
+      },
+      {
+        "id": 6,
+        "name": "fence",
+        "nameZh": "护栏 / 围栏",
+        "color": "#3b82f6",
+        "fusedVoxels": 14398,
+        "sampledPoints": 6689,
+        "sessionInstances": 443
+      },
+      {
+        "id": 7,
+        "name": "planter",
+        "nameZh": "景观花坛",
+        "color": "#f97316",
+        "fusedVoxels": 3744,
+        "sampledPoints": 3744,
+        "sessionInstances": 282
+      },
+      {
+        "id": 8,
+        "name": "bicycle rack",
+        "nameZh": "自行车架",
+        "color": "#a855f7",
+        "fusedVoxels": 4856,
+        "sampledPoints": 4579,
+        "sessionInstances": 244
+      },
+      {
+        "id": 9,
+        "name": "traffic sign",
+        "nameZh": "交通标识牌",
+        "color": "#facc15",
+        "fusedVoxels": 15720,
+        "sampledPoints": 6982,
+        "sessionInstances": 598
+      }
+    ]
+  },
+  "perceptionPairs": [
+    {
+      "id": "pair-01",
+      "session": "2025-11-25-12-01-06",
+      "date": "2025-11-25",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "frameName": "frame_000020",
+      "yoloImage": "assets/showcase/perception/pair-01-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-01-seg.jpg",
+      "detectedClasses": [
+        "bollard",
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-02",
+      "session": "2026-01-14-15-16-36",
+      "date": "2026-01-14",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "frameName": "frame_000000",
+      "yoloImage": "assets/showcase/perception/pair-02-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-02-seg.jpg",
+      "detectedClasses": [
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-03",
+      "session": "2026-01-14-15-39-56",
+      "date": "2026-01-14",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "frameName": "frame_000000",
+      "yoloImage": "assets/showcase/perception/pair-03-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-03-seg.jpg",
+      "detectedClasses": [
+        "planter",
+        "bollard"
+      ]
+    },
+    {
+      "id": "pair-04",
+      "session": "2026-04-17-19-14-56",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "frameName": "frame_000000",
+      "yoloImage": "assets/showcase/perception/pair-04-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-04-seg.jpg",
+      "detectedClasses": [
+        "recycling bin",
+        "trash bin"
+      ]
+    },
+    {
+      "id": "pair-05",
+      "session": "2026-04-17-19-26-52",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "frameName": "frame_000024",
+      "yoloImage": "assets/showcase/perception/pair-05-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-05-seg.jpg",
+      "detectedClasses": [
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-06",
+      "session": "2026-04-21-20-09-23-001",
+      "date": "2026-04-21",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "frameName": "frame_000032",
+      "yoloImage": "assets/showcase/perception/pair-06-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-06-seg.jpg",
+      "detectedClasses": [
+        "fence",
+        "bench",
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-07",
+      "session": "2026-04-24-19-20-33-001",
+      "date": "2026-04-24",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "frameName": "frame_000024",
+      "yoloImage": "assets/showcase/perception/pair-07-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-07-seg.jpg",
+      "detectedClasses": [
+        "fence",
+        "pole",
+        "bench"
+      ]
+    },
+    {
+      "id": "pair-08",
+      "session": "2026-05-06-20-07-15",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "frameName": "frame_000024",
+      "yoloImage": "assets/showcase/perception/pair-08-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-08-seg.jpg",
+      "detectedClasses": [
+        "traffic sign",
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-09",
+      "session": "2026-05-06-20-23-55",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "frameName": "frame_000020",
+      "yoloImage": "assets/showcase/perception/pair-09-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-09-seg.jpg",
+      "detectedClasses": [
+        "recycling bin",
+        "trash bin",
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-10",
+      "session": "2026-08-18-19-08-12",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "frameName": "frame_000000",
+      "yoloImage": "assets/showcase/perception/pair-10-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-10-seg.jpg",
+      "detectedClasses": [
+        "pole",
+        "trash bin",
+        "bench",
+        "traffic sign",
+        "planter"
+      ]
+    },
+    {
+      "id": "pair-11",
+      "session": "2026-08-18-19-24-37",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "frameName": "frame_000008",
+      "yoloImage": "assets/showcase/perception/pair-11-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-11-seg.jpg",
+      "detectedClasses": [
+        "bench",
+        "pole"
+      ]
+    },
+    {
+      "id": "pair-12",
+      "session": "2026-08-22-17-15-17",
+      "date": "2026-08-22",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "frameName": "frame_000040",
+      "yoloImage": "assets/showcase/perception/pair-12-yolo.jpg",
+      "segImage": "assets/showcase/perception/pair-12-seg.jpg",
+      "detectedClasses": [
+        "pole"
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "id": "yolo-class-inspect",
+      "category": "semantic3d",
+      "titleEn": "YOLO-World + SAM 3D Object Class Spotlight",
+      "titleZh": "YOLO-World + SAM 10 类静态物体 3D 语义点云巡检",
+      "subtitleEn": "Animated close-up across detected 3D static object clusters (bollards, poles, benches, bins, signs)",
+      "subtitleZh": "逐类高亮展示 3D 点云中的防撞柱、灯杆、长椅、垃圾桶、标识牌等静态语义物体簇",
+      "session": "2026-08-22 · 16:47:38",
+      "seasonEn": "Summer 2026",
+      "seasonZh": "2026 年夏",
+      "durationS": 28.0,
+      "video": "assets/showcase/videos/yolo-class-inspect.mp4",
+      "poster": "assets/showcase/videos/yolo-class-inspect-poster.jpg"
+    },
+    {
+      "id": "segformer-class-inspect",
+      "category": "semantic3d",
+      "titleEn": "SegFormer 3D Navigation Surface Class Spotlight",
+      "titleZh": "SegFormer 4 类导航地表 3D 语义点云巡检",
+      "subtitleEn": "Animated inspection of 3D traversable walkways, grass/foliage, buildings, and structures",
+      "subtitleZh": "动态高亮展示投影到 3D 激光点云上的可通行路面、草地植被、建筑立面与结构障碍",
+      "session": "2026-08-22 · 16:47:38",
+      "seasonEn": "Summer 2026",
+      "seasonZh": "2026 年夏",
+      "durationS": 28.0,
+      "video": "assets/showcase/videos/segformer-class-inspect.mp4",
+      "poster": "assets/showcase/videos/segformer-class-inspect-poster.jpg"
+    },
+    {
+      "id": "yolo-3d-orbit",
+      "category": "semantic3d",
+      "titleEn": "360° Orbit — 10-Class YOLO Static Landmark Cloud",
+      "titleZh": "360° 环绕预览 — 10 类 YOLO 静态地标 3D 点云",
+      "subtitleEn": "Full orthographic rotation of persistent YOLO-World + SAM object landmarks over grey LiDAR geometry",
+      "subtitleZh": "以灰色几何激光点云为底图，360° 环绕展示多视角融合后的 10 类持久化静态物体地标",
+      "session": "Multi-Session Z-up",
+      "seasonEn": "All Seasons",
+      "seasonZh": "跨季节融合",
+      "durationS": 12.0,
+      "video": "assets/showcase/videos/yolo-3d-orbit.mp4",
+      "poster": "assets/showcase/videos/yolo-3d-orbit-poster.jpg"
+    },
+    {
+      "id": "nav-3d-orbit",
+      "category": "semantic3d",
+      "titleEn": "360° Orbit — Navigation Surface Semantic Cloud",
+      "titleZh": "360° 环绕预览 — 导航地表语义 3D 点云",
+      "subtitleEn": "360° rotation showing fused traversable corridors, vegetation, and architectural facades",
+      "subtitleZh": "360° 全景环绕查看可通行路径、绿地植被与建筑外墙的 3D 语义分布",
+      "session": "Multi-Session Z-up",
+      "seasonEn": "All Seasons",
+      "seasonZh": "跨季节融合",
+      "durationS": 12.0,
+      "video": "assets/showcase/videos/nav-3d-orbit.mp4",
+      "poster": "assets/showcase/videos/nav-3d-orbit-poster.jpg"
+    },
+    {
+      "id": "drive-dusk-lamps",
+      "category": "driving",
+      "titleEn": "Twilight Walkway & Streetlamps",
+      "titleZh": "傍晚路灯与林荫步道实拍",
+      "subtitleEn": "Low-light blue-hour navigation past pedestrians under illuminated campus streetlamps",
+      "subtitleZh": "春季傍晚低照度蓝调时刻，在路灯照明下沿人行道与行人交会前行",
+      "session": "2026-04-21 · 20:09:23",
+      "seasonEn": "Spring (Dusk)",
+      "seasonZh": "2026 年春 · 傍晚",
+      "durationS": 12.0,
+      "video": "assets/showcase/videos/drive-dusk-lamps.mp4",
+      "poster": "assets/showcase/videos/drive-dusk-lamps-poster.jpg"
+    },
+    {
+      "id": "drive-spring-avenue",
+      "category": "driving",
+      "titleEn": "Evening Campus Avenue & Pedestrians",
+      "titleZh": "春季校园主路与晚间穿行",
+      "subtitleEn": "Continuous traversal along a long paved avenue in low evening sunlight",
+      "subtitleZh": "傍晚低角度光照下沿校园长直步道连续穿行并完成平滑转向",
+      "session": "2026-04-21 · 20:38:45",
+      "seasonEn": "Spring (Evening)",
+      "seasonZh": "2026 年春 · 晚间",
+      "durationS": 12.0,
+      "video": "assets/showcase/videos/drive-spring-avenue.mp4",
+      "poster": "assets/showcase/videos/drive-spring-avenue-poster.jpg"
+    },
+    {
+      "id": "drive-plaza-curve",
+      "category": "driving",
+      "titleEn": "Open Campus Road & Sweeping Curve",
+      "titleZh": "开阔校园道路与大弯道实拍",
+      "subtitleEn": "Continuous right-of-way tracking along curbed campus roads and modern glass facades",
+      "subtitleZh": "沿带路缘石的校园车行与人行混合弯道平稳绕行并贴合现代玻璃建筑群",
+      "session": "2026-04-24 · 19:20:33",
+      "seasonEn": "Spring 2026",
+      "seasonZh": "2026 年春",
+      "durationS": 11.3,
+      "video": "assets/showcase/videos/drive-plaza-curve.mp4",
+      "poster": "assets/showcase/videos/drive-plaza-curve-poster.jpg"
+    },
+    {
+      "id": "drive-may-garden",
+      "category": "driving",
+      "titleEn": "Late-Spring Green Corridor",
+      "titleZh": "晚春绿荫步道连续行驶",
+      "subtitleEn": "Dense May tree canopies, brick walls, and pedestrian pathways in soft afternoon light",
+      "subtitleZh": "5 月浓密树荫、砖墙与校园绿地之间的连续人行步道穿行",
+      "session": "2026-05-06 · 20:23:55",
+      "seasonEn": "Late Spring",
+      "seasonZh": "2026 年晚春",
+      "durationS": 12.0,
+      "video": "assets/showcase/videos/drive-may-garden.mp4",
+      "poster": "assets/showcase/videos/drive-may-garden-poster.jpg"
+    },
+    {
+      "id": "drive-summer-corridor",
+      "category": "driving",
+      "titleEn": "Summer Campus Plaza & Facades",
+      "titleZh": "夏日校园广场与建筑群穿行",
+      "subtitleEn": "Bright August illumination across wide tiled walkways, planters, and architectural entrances",
+      "subtitleZh": "8 月强光照下穿行宽阔方砖广场、花坛与建筑出入口区域",
+      "session": "2026-08-18 · 18:48:32",
+      "seasonEn": "Summer 2026",
+      "seasonZh": "2026 年夏",
+      "durationS": 11.4,
+      "video": "assets/showcase/videos/drive-summer-corridor.mp4",
+      "poster": "assets/showcase/videos/drive-summer-corridor-poster.jpg"
+    },
+    {
+      "id": "drive-summer-hill",
+      "category": "driving",
+      "titleEn": "Summer Sloped Path & Tree Shadows",
+      "titleZh": "夏日坡道与树影斑驳路段",
+      "subtitleEn": "Continuous traversal across sloped brick paths with strong summer shadow contrast",
+      "subtitleZh": "在强烈树影明暗交替的夏日坡道上保持稳定路径跟踪",
+      "session": "2026-08-18 · 19:24:37",
+      "seasonEn": "Summer 2026",
+      "seasonZh": "2026 年夏",
+      "durationS": 11.2,
+      "video": "assets/showcase/videos/drive-summer-hill.mp4",
+      "poster": "assets/showcase/videos/drive-summer-hill-poster.jpg"
+    }
+  ],
+  "extendedGallery": [
+    {
+      "id": "ex-01",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_17_192652",
+      "trajectory": "trajectory_27",
+      "anchorFrame": 52,
+      "maneuver": "left",
+      "instruction": "Continue along the visible path, turning left through this local segment.",
+      "waypoints": [
+        [
+          167,
+          452
+        ],
+        [
+          146,
+          388
+        ],
+        [
+          132,
+          355
+        ],
+        [
+          120,
+          337
+        ],
+        [
+          106,
+          324
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-01.jpg"
+    },
+    {
+      "id": "ex-02",
+      "date": "2026-04-21",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_21_203845_001",
+      "trajectory": "trajectory_43",
+      "anchorFrame": 62,
+      "maneuver": "left",
+      "instruction": "Proceed on the safe route and steer left at the upcoming bend.",
+      "waypoints": [
+        [
+          313,
+          438
+        ],
+        [
+          295,
+          376
+        ],
+        [
+          284,
+          345
+        ],
+        [
+          276,
+          325
+        ],
+        [
+          273,
+          312
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-02.jpg"
+    },
+    {
+      "id": "ex-03",
+      "date": "2026-04-24",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_24_192033_001",
+      "trajectory": "trajectory_62",
+      "anchorFrame": 52,
+      "maneuver": "left",
+      "instruction": "Continue along the visible path, turning left through this local segment.",
+      "waypoints": [
+        [
+          248,
+          445
+        ],
+        [
+          197,
+          387
+        ],
+        [
+          150,
+          360
+        ],
+        [
+          119,
+          344
+        ],
+        [
+          94,
+          333
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-03.jpg"
+    },
+    {
+      "id": "ex-04",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_17_192652",
+      "trajectory": "trajectory_26",
+      "anchorFrame": 22,
+      "maneuver": "straight",
+      "instruction": "Proceed forward while staying on the traversable route.",
+      "waypoints": [
+        [
+          291,
+          446
+        ],
+        [
+          294,
+          386
+        ],
+        [
+          294,
+          361
+        ],
+        [
+          295,
+          343
+        ],
+        [
+          294,
+          332
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-04.jpg"
+    },
+    {
+      "id": "ex-05",
+      "date": "2026-04-23",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_23_184919_002",
+      "trajectory": "trajectory_19",
+      "anchorFrame": 12,
+      "maneuver": "straight",
+      "instruction": "Proceed forward while staying on the traversable route.",
+      "waypoints": [
+        [
+          253,
+          432
+        ],
+        [
+          250,
+          371
+        ],
+        [
+          244,
+          341
+        ],
+        [
+          233,
+          321
+        ],
+        [
+          224,
+          309
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-05.jpg"
+    },
+    {
+      "id": "ex-06",
+      "date": "2026-04-24",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_24_192033_001",
+      "trajectory": "trajectory_55",
+      "anchorFrame": 62,
+      "maneuver": "straight",
+      "instruction": "Follow the safe path ahead through this local segment.",
+      "waypoints": [
+        [
+          283,
+          447
+        ],
+        [
+          272,
+          385
+        ],
+        [
+          268,
+          351
+        ],
+        [
+          269,
+          329
+        ],
+        [
+          269,
+          315
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-06.jpg"
+    },
+    {
+      "id": "ex-07",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_17_192652",
+      "trajectory": "trajectory_3",
+      "anchorFrame": 22,
+      "maneuver": "right",
+      "instruction": "Continue along the visible path, turning right through this local segment.",
+      "waypoints": [
+        [
+          327,
+          460
+        ],
+        [
+          380,
+          394
+        ],
+        [
+          399,
+          361
+        ],
+        [
+          410,
+          340
+        ],
+        [
+          419,
+          328
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-07.jpg"
+    },
+    {
+      "id": "ex-08",
+      "date": "2026-04-21",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_21_203845_001",
+      "trajectory": "trajectory_38",
+      "anchorFrame": 62,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "waypoints": [
+        [
+          286,
+          452
+        ],
+        [
+          299,
+          387
+        ],
+        [
+          315,
+          353
+        ],
+        [
+          340,
+          330
+        ],
+        [
+          342,
+          315
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-08.jpg"
+    },
+    {
+      "id": "ex-09",
+      "date": "2026-04-24",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "session": "2026_04_24_192033_001",
+      "trajectory": "trajectory_66",
+      "anchorFrame": 42,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "waypoints": [
+        [
+          400,
+          439
+        ],
+        [
+          400,
+          374
+        ],
+        [
+          417,
+          340
+        ],
+        [
+          433,
+          318
+        ],
+        [
+          449,
+          303
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-09.jpg"
+    },
+    {
+      "id": "ex-10",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_195531",
+      "trajectory": "trajectory_6",
+      "anchorFrame": 42,
+      "maneuver": "left",
+      "instruction": "Continue along the visible path, turning left through this local segment.",
+      "waypoints": [
+        [
+          404,
+          436
+        ],
+        [
+          370,
+          380
+        ],
+        [
+          346,
+          353
+        ],
+        [
+          320,
+          340
+        ],
+        [
+          300,
+          329
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-10.jpg"
+    },
+    {
+      "id": "ex-11",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_202355",
+      "trajectory": "trajectory_7",
+      "anchorFrame": 62,
+      "maneuver": "left",
+      "instruction": "Proceed on the safe route and steer left at the upcoming bend.",
+      "waypoints": [
+        [
+          303,
+          449
+        ],
+        [
+          260,
+          389
+        ],
+        [
+          241,
+          355
+        ],
+        [
+          229,
+          336
+        ],
+        [
+          217,
+          323
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-11.jpg"
+    },
+    {
+      "id": "ex-12",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_195531",
+      "trajectory": "trajectory_20",
+      "anchorFrame": 62,
+      "maneuver": "straight",
+      "instruction": "Follow the safe path ahead through this local segment.",
+      "waypoints": [
+        [
+          288,
+          452
+        ],
+        [
+          288,
+          386
+        ],
+        [
+          288,
+          353
+        ],
+        [
+          286,
+          333
+        ],
+        [
+          286,
+          319
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-12.jpg"
+    },
+    {
+      "id": "ex-13",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_200715",
+      "trajectory": "trajectory_3",
+      "anchorFrame": 92,
+      "maneuver": "straight",
+      "instruction": "Continue straight along the visible traversable route.",
+      "waypoints": [
+        [
+          289,
+          454
+        ],
+        [
+          297,
+          400
+        ],
+        [
+          301,
+          367
+        ],
+        [
+          305,
+          350
+        ],
+        [
+          301,
+          337
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-13.jpg"
+    },
+    {
+      "id": "ex-14",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_202355",
+      "trajectory": "trajectory_35",
+      "anchorFrame": 42,
+      "maneuver": "straight",
+      "instruction": "Follow the safe path ahead through this local segment.",
+      "waypoints": [
+        [
+          280,
+          444
+        ],
+        [
+          278,
+          382
+        ],
+        [
+          273,
+          351
+        ],
+        [
+          269,
+          332
+        ],
+        [
+          264,
+          319
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-14.jpg"
+    },
+    {
+      "id": "ex-15",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_195531",
+      "trajectory": "trajectory_40",
+      "anchorFrame": 22,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "waypoints": [
+        [
+          284,
+          441
+        ],
+        [
+          296,
+          378
+        ],
+        [
+          310,
+          347
+        ],
+        [
+          318,
+          326
+        ],
+        [
+          325,
+          312
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-15.jpg"
+    },
+    {
+      "id": "ex-16",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "session": "2026_05_06_202355",
+      "trajectory": "trajectory_18",
+      "anchorFrame": 92,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "waypoints": [
+        [
+          344,
+          467
+        ],
+        [
+          404,
+          418
+        ],
+        [
+          450,
+          391
+        ],
+        [
+          480,
+          375
+        ],
+        [
+          498,
+          362
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-16.jpg"
+    },
+    {
+      "id": "ex-17",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_184832",
+      "trajectory": "trajectory_70",
+      "anchorFrame": 42,
+      "maneuver": "left",
+      "instruction": "Follow the traversable route and take the upcoming left turn.",
+      "waypoints": [
+        [
+          238,
+          449
+        ],
+        [
+          225,
+          388
+        ],
+        [
+          205,
+          357
+        ],
+        [
+          193,
+          337
+        ],
+        [
+          189,
+          323
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-17.jpg"
+    },
+    {
+      "id": "ex-18",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_192437",
+      "trajectory": "trajectory_31",
+      "anchorFrame": 52,
+      "maneuver": "left",
+      "instruction": "Proceed on the safe route and steer left at the upcoming bend.",
+      "waypoints": [
+        [
+          331,
+          462
+        ],
+        [
+          314,
+          405
+        ],
+        [
+          301,
+          376
+        ],
+        [
+          291,
+          347
+        ],
+        [
+          287,
+          333
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-18.jpg"
+    },
+    {
+      "id": "ex-19",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_184832",
+      "trajectory": "trajectory_31",
+      "anchorFrame": 42,
+      "maneuver": "left",
+      "instruction": "Follow the traversable route and take the upcoming left turn.",
+      "waypoints": [
+        [
+          448,
+          461
+        ],
+        [
+          440,
+          403
+        ],
+        [
+          444,
+          371
+        ],
+        [
+          409,
+          348
+        ],
+        [
+          338,
+          338
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-19.jpg"
+    },
+    {
+      "id": "ex-20",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_184832",
+      "trajectory": "trajectory_41",
+      "anchorFrame": 62,
+      "maneuver": "straight",
+      "instruction": "Follow the safe path ahead through this local segment.",
+      "waypoints": [
+        [
+          315,
+          462
+        ],
+        [
+          317,
+          413
+        ],
+        [
+          313,
+          387
+        ],
+        [
+          308,
+          363
+        ],
+        [
+          293,
+          349
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-20.jpg"
+    },
+    {
+      "id": "ex-21",
+      "date": "2026-08-22",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_22_162519",
+      "trajectory": "trajectory_44",
+      "anchorFrame": 22,
+      "maneuver": "straight",
+      "instruction": "Continue straight along the visible traversable route.",
+      "waypoints": [
+        [
+          317,
+          459
+        ],
+        [
+          318,
+          399
+        ],
+        [
+          305,
+          368
+        ],
+        [
+          302,
+          349
+        ],
+        [
+          303,
+          333
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-21.jpg"
+    },
+    {
+      "id": "ex-22",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_184832",
+      "trajectory": "trajectory_63",
+      "anchorFrame": 32,
+      "maneuver": "right",
+      "instruction": "Follow the traversable route and take the upcoming right turn.",
+      "waypoints": [
+        [
+          413,
+          479
+        ],
+        [
+          486,
+          426
+        ],
+        [
+          550,
+          396
+        ],
+        [
+          593,
+          375
+        ],
+        [
+          638,
+          359
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-22.jpg"
+    },
+    {
+      "id": "ex-23",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_192437",
+      "trajectory": "trajectory_68",
+      "anchorFrame": 22,
+      "maneuver": "right",
+      "instruction": "Proceed on the safe route and steer right at the upcoming bend.",
+      "waypoints": [
+        [
+          328,
+          466
+        ],
+        [
+          376,
+          412
+        ],
+        [
+          424,
+          379
+        ],
+        [
+          483,
+          359
+        ],
+        [
+          548,
+          351
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-23.jpg"
+    },
+    {
+      "id": "ex-24",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "session": "2026_08_18_190812",
+      "trajectory": "trajectory_43",
+      "anchorFrame": 12,
+      "maneuver": "right",
+      "instruction": "Follow the traversable route and take the upcoming right turn.",
+      "waypoints": [
+        [
+          288,
+          468
+        ],
+        [
+          299,
+          405
+        ],
+        [
+          326,
+          379
+        ],
+        [
+          352,
+          365
+        ],
+        [
+          384,
+          359
+        ]
+      ],
+      "image": "assets/showcase/gallery/ex-24.jpg"
+    }
+  ],
+  "poseGraphDiagnostics": {
+    "image": "assets/showcase/posegraph-before-after.jpg",
+    "submapNodes": 662,
+    "verifiedEdges": 1597,
+    "medianIcpRmseM": 0.1947,
+    "beforeCross": {
+      "median_m": 0.851,
+      "mean_m": 2.368,
+      "p95_m": 8.809,
+      "p99_m": 17.751,
+      "max_m": 30.143
+    },
+    "afterCross": {
+      "median_m": 0.031,
+      "mean_m": 0.054,
+      "p95_m": 0.14,
+      "p99_m": 0.236,
+      "max_m": 4.296
+    },
+    "topographyCorrR": 0.85063
+  },
+  "sessionLedger": [
+    {
+      "session": "2025-11-25-11-11-00",
+      "date": "2025-11-25",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "distanceM": 1284.1,
+      "beforeMedDz": 0.45,
+      "beforeMaxDz": 7.807,
+      "afterMedDz": 0.097,
+      "afterMaxDz": 0.42,
+      "zMin": -1.679,
+      "zMax": 31.551,
+      "yoloInstances": 345
+    },
+    {
+      "session": "2025-11-25-12-01-06",
+      "date": "2025-11-25",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "distanceM": 331.4,
+      "beforeMedDz": 0.171,
+      "beforeMaxDz": 0.844,
+      "afterMedDz": 0.11,
+      "afterMaxDz": 0.316,
+      "zMin": -1.167,
+      "zMax": 1.897,
+      "yoloInstances": 253
+    },
+    {
+      "session": "2026-01-14-15-16-36",
+      "date": "2026-01-14",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "distanceM": 251.2,
+      "beforeMedDz": 0.089,
+      "beforeMaxDz": 1.172,
+      "afterMedDz": 0.087,
+      "afterMaxDz": 0.384,
+      "zMin": -4.476,
+      "zMax": 1.193,
+      "yoloInstances": 214
+    },
+    {
+      "session": "2026-01-14-15-27-30",
+      "date": "2026-01-14",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "distanceM": 511.3,
+      "beforeMedDz": 0.222,
+      "beforeMaxDz": 6.682,
+      "afterMedDz": 0.073,
+      "afterMaxDz": 0.473,
+      "zMin": -4.48,
+      "zMax": 8.41,
+      "yoloInstances": 415
+    },
+    {
+      "session": "2026-01-14-15-39-56",
+      "date": "2026-01-14",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "distanceM": 337.3,
+      "beforeMedDz": 1.289,
+      "beforeMaxDz": 10.671,
+      "afterMedDz": 0.106,
+      "afterMaxDz": 0.309,
+      "zMin": -1.006,
+      "zMax": 8.38,
+      "yoloInstances": 219
+    },
+    {
+      "session": "2026-01-20-18-05-33",
+      "date": "2026-01-20",
+      "season": "winter",
+      "seasonEn": "Winter (Nov–Jan)",
+      "seasonZh": "冬季（11–1 月）",
+      "distanceM": 516.0,
+      "beforeMedDz": 0.126,
+      "beforeMaxDz": 4.145,
+      "afterMedDz": 0.065,
+      "afterMaxDz": 0.407,
+      "zMin": 1.915,
+      "zMax": 9.69,
+      "yoloInstances": 188
+    },
+    {
+      "session": "2026-04-16-21-00-23-002",
+      "date": "2026-04-16",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 561.6,
+      "beforeMedDz": 0.67,
+      "beforeMaxDz": 2.338,
+      "afterMedDz": 0.019,
+      "afterMaxDz": 0.775,
+      "zMin": -4.607,
+      "zMax": 3.184,
+      "yoloInstances": 73
+    },
+    {
+      "session": "2026-04-16-21-10-12-001",
+      "date": "2026-04-16",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 938.0,
+      "beforeMedDz": 0.976,
+      "beforeMaxDz": 10.129,
+      "afterMedDz": 0.019,
+      "afterMaxDz": 0.302,
+      "zMin": -4.598,
+      "zMax": 5.033,
+      "yoloInstances": 102
+    },
+    {
+      "session": "2026-04-16-21-27-22-003",
+      "date": "2026-04-16",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 637.7,
+      "beforeMedDz": 0.405,
+      "beforeMaxDz": 7.819,
+      "afterMedDz": 0.02,
+      "afterMaxDz": 0.323,
+      "zMin": -4.602,
+      "zMax": 1.151,
+      "yoloInstances": 90
+    },
+    {
+      "session": "2026-04-17-19-14-56",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 637.4,
+      "beforeMedDz": 1.088,
+      "beforeMaxDz": 6.056,
+      "afterMedDz": 0.024,
+      "afterMaxDz": 0.252,
+      "zMin": -1.808,
+      "zMax": 2.446,
+      "yoloInstances": 381
+    },
+    {
+      "session": "2026-04-17-19-26-52",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 512.8,
+      "beforeMedDz": 1.17,
+      "beforeMaxDz": 10.144,
+      "afterMedDz": 0.057,
+      "afterMaxDz": 0.309,
+      "zMin": 2.236,
+      "zMax": 11.897,
+      "yoloInstances": 252
+    },
+    {
+      "session": "2026-04-17-19-37-05",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 586.9,
+      "beforeMedDz": 0.796,
+      "beforeMaxDz": 6.722,
+      "afterMedDz": 0.036,
+      "afterMaxDz": 0.39,
+      "zMin": -1.823,
+      "zMax": 3.186,
+      "yoloInstances": 288
+    },
+    {
+      "session": "2026-04-17-19-47-34",
+      "date": "2026-04-17",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 551.6,
+      "beforeMedDz": 4.097,
+      "beforeMaxDz": 14.438,
+      "afterMedDz": 0.024,
+      "afterMaxDz": 0.308,
+      "zMin": -1.841,
+      "zMax": 5.036,
+      "yoloInstances": 289
+    },
+    {
+      "session": "2026-04-21-20-09-23-001",
+      "date": "2026-04-21",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 1834.1,
+      "beforeMedDz": 0.287,
+      "beforeMaxDz": 8.816,
+      "afterMedDz": 0.022,
+      "afterMaxDz": 0.21,
+      "zMin": -1.807,
+      "zMax": 5.038,
+      "yoloInstances": 590
+    },
+    {
+      "session": "2026-04-21-20-38-45-001",
+      "date": "2026-04-21",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 1638.9,
+      "beforeMedDz": 0.495,
+      "beforeMaxDz": 7.081,
+      "afterMedDz": 0.027,
+      "afterMaxDz": 0.326,
+      "zMin": -4.599,
+      "zMax": 9.19,
+      "yoloInstances": 263
+    },
+    {
+      "session": "2026-04-23-18-49-19-002",
+      "date": "2026-04-23",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 361.5,
+      "beforeMedDz": 0.129,
+      "beforeMaxDz": 1.053,
+      "afterMedDz": 0.047,
+      "afterMaxDz": 0.756,
+      "zMin": 3.001,
+      "zMax": 14.321,
+      "yoloInstances": 180
+    },
+    {
+      "session": "2026-04-23-18-57-54-003",
+      "date": "2026-04-23",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 365.4,
+      "beforeMedDz": 0.554,
+      "beforeMaxDz": 4.994,
+      "afterMedDz": 0.417,
+      "afterMaxDz": 1.566,
+      "zMin": -1.047,
+      "zMax": 2.918,
+      "yoloInstances": 125
+    },
+    {
+      "session": "2026-04-23-19-20-32-004",
+      "date": "2026-04-23",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 738.6,
+      "beforeMedDz": 8.805,
+      "beforeMaxDz": 30.143,
+      "afterMedDz": 0.023,
+      "afterMaxDz": 0.332,
+      "zMin": -1.914,
+      "zMax": 2.157,
+      "yoloInstances": 467
+    },
+    {
+      "session": "2026-04-24-19-20-33-001",
+      "date": "2026-04-24",
+      "season": "spring",
+      "seasonEn": "Spring (Apr)",
+      "seasonZh": "春季（4 月）",
+      "distanceM": 1726.8,
+      "beforeMedDz": 0.194,
+      "beforeMaxDz": 8.799,
+      "afterMedDz": 0.018,
+      "afterMaxDz": 0.269,
+      "zMin": -1.83,
+      "zMax": 5.041,
+      "yoloInstances": 645
+    },
+    {
+      "session": "2026-05-06-19-55-31",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "distanceM": 618.1,
+      "beforeMedDz": 0.499,
+      "beforeMaxDz": 1.716,
+      "afterMedDz": 0.018,
+      "afterMaxDz": 0.422,
+      "zMin": -0.308,
+      "zMax": 4.674,
+      "yoloInstances": 325
+    },
+    {
+      "session": "2026-05-06-20-07-15",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "distanceM": 1158.1,
+      "beforeMedDz": 5.206,
+      "beforeMaxDz": 16.096,
+      "afterMedDz": 0.024,
+      "afterMaxDz": 0.332,
+      "zMin": -1.846,
+      "zMax": 5.022,
+      "yoloInstances": 519
+    },
+    {
+      "session": "2026-05-06-20-23-55",
+      "date": "2026-05-06",
+      "season": "late_spring",
+      "seasonEn": "Late Spring (May)",
+      "seasonZh": "晚春（5 月）",
+      "distanceM": 841.9,
+      "beforeMedDz": 0.296,
+      "beforeMaxDz": 5.601,
+      "afterMedDz": 0.016,
+      "afterMaxDz": 0.754,
+      "zMin": -1.89,
+      "zMax": 5.028,
+      "yoloInstances": 250
+    },
+    {
+      "session": "2026-08-18-19-08-12",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "distanceM": 679.9,
+      "beforeMedDz": 2.091,
+      "beforeMaxDz": 7.404,
+      "afterMedDz": 0.031,
+      "afterMaxDz": 0.224,
+      "zMin": -1.886,
+      "zMax": 5.061,
+      "yoloInstances": 485
+    },
+    {
+      "session": "2026-08-18-19-24-37",
+      "date": "2026-08-18",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "distanceM": 873.9,
+      "beforeMedDz": 1.698,
+      "beforeMaxDz": 12.939,
+      "afterMedDz": 0.032,
+      "afterMaxDz": 0.419,
+      "zMin": -2.141,
+      "zMax": 5.059,
+      "yoloInstances": 628
+    },
+    {
+      "session": "2026-08-22-16-25-19",
+      "date": "2026-08-22",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "distanceM": 870.5,
+      "beforeMedDz": 3.332,
+      "beforeMaxDz": 11.233,
+      "afterMedDz": 0.022,
+      "afterMaxDz": 0.312,
+      "zMin": -1.833,
+      "zMax": 3.059,
+      "yoloInstances": 560
+    },
+    {
+      "session": "2026-08-22-16-47-38",
+      "date": "2026-08-22",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "distanceM": 1076.1,
+      "beforeMedDz": 5.895,
+      "beforeMaxDz": 10.221,
+      "afterMedDz": 0.04,
+      "afterMaxDz": 4.296,
+      "zMin": -1.864,
+      "zMax": 5.079,
+      "yoloInstances": 642
+    },
+    {
+      "session": "2026-08-22-17-15-17",
+      "date": "2026-08-22",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "distanceM": 995.9,
+      "beforeMedDz": 0.605,
+      "beforeMaxDz": 11.68,
+      "afterMedDz": 0.024,
+      "afterMaxDz": 4.113,
+      "zMin": -2.147,
+      "zMax": 4.503,
+      "yoloInstances": 503
+    },
+    {
+      "session": "2026-08-22-17-36-41",
+      "date": "2026-08-22",
+      "season": "summer",
+      "seasonEn": "Summer (Aug)",
+      "seasonZh": "夏季（8 月）",
+      "distanceM": 995.3,
+      "beforeMedDz": 1.638,
+      "beforeMaxDz": 8.085,
+      "afterMedDz": 0.021,
+      "afterMaxDz": 0.205,
+      "zMin": -2.248,
+      "zMax": 4.277,
+      "yoloInstances": 743
+    }
+  ]
+}

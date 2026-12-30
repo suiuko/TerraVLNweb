@@ -334,8 +334,8 @@ code {
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(96deg, rgba(9, 13, 14, 0.92) 0%, rgba(9, 13, 14, 0.72) 42%, rgba(9, 13, 14, 0.16) 72%, rgba(9, 13, 14, 0.44) 100%),
-    linear-gradient(180deg, rgba(9, 13, 14, 0.45) 0%, rgba(9, 13, 14, 0) 32%, rgba(9, 13, 14, 0.76) 100%);
+    linear-gradient(96deg, rgba(9, 13, 14, 0.88) 0%, rgba(9, 13, 14, 0.62) 40%, rgba(9, 13, 14, 0.08) 72%, rgba(9, 13, 14, 0.3) 100%),
+    linear-gradient(180deg, rgba(9, 13, 14, 0.36) 0%, rgba(9, 13, 14, 0) 30%, rgba(9, 13, 14, 0.68) 100%);
 }
 
 .hero-inner {
@@ -481,6 +481,63 @@ code {
 .action-pill.primary:hover {
   background: var(--coral-dark);
   border-color: var(--coral-dark);
+}
+
+.action-pill.accent-cyan {
+  background: rgba(56, 198, 217, 0.16);
+  border-color: rgba(56, 198, 217, 0.55);
+  color: #cff6fb;
+}
+
+.action-pill.accent-cyan:hover {
+  background: rgba(56, 198, 217, 0.28);
+  border-color: var(--cyan);
+  color: var(--white);
+}
+
+.nav-showcase-link {
+  color: var(--cyan-soft) !important;
+  font-weight: 700 !important;
+}
+
+.site-header.scrolled .nav-showcase-link {
+  color: #0e7a8a !important;
+}
+
+.showcase-cta-banner {
+  margin-top: 52px;
+  padding: 28px 32px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #0b1316 0%, #122229 100%);
+  border: 1px solid rgba(56, 198, 217, 0.28);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.showcase-cta-banner h3 {
+  margin: 0;
+  max-width: 760px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.showcase-cta-banner > div > p:last-child {
+  margin: 10px 0 0;
+  max-width: 740px;
+  font-size: 13.8px;
+  line-height: 1.6;
+  color: #b1c4c8;
+}
+
+.showcase-banner-btn {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 18px;
 }
 
 .action-pill.muted {
